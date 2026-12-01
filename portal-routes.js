@@ -218,7 +218,8 @@ async function staff(req, res, next) {
     if (!r) return res.status(500).json({error: 'Could not check your login.'});
     if (!r.ok) return res.status(401).json({error: 'Please log in again.'});
     const u = await r.json().catch(() => null);
-    if (!u || !['admin', 'publisher'].includes(u.role)) return res.status(403).json({error: 'You are not allowed to do this.'});
+    const okRole = u && (['admin', 'publisher'].includes(u.role) || (u.role === 'contributor' && /^\/admin\/resources/.test(req.path)));
+    if (!okRole) return res.status(403).json({error: 'You are not allowed to do this.'});
     req.user = {...u, id: u.id ?? u.user_id ?? u.userId ?? null};        // some logins have no id: use null instead of undefined
     next();
   } catch (e) { next(e); }

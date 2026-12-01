@@ -464,7 +464,7 @@ button{min-height:42px;touch-action:manipulation;}
         <div class="row">
           <div><label for="up"><span data-en="Temporary password (10+ characters)" data-am="ጊዜያዊ የይለፍ ቃል (10+ ቁምፊዎች)">Temporary password (10+ characters)</span></label><input id="up" type="text" minlength="10" required autocomplete="off"></div>
           <div><label for="ur"><span data-en="Role" data-am="ሚና">Role</span></label>
-            <select id="ur"><option value="publisher" data-en="Publisher (posts and edits own announcements)" data-am="አሳታሚ (የራሱን ማስታወቂያዎች ያትማልና ያስተካክላል)">Publisher (posts and edits own announcements)</option><option value="admin" data-en="Admin (everything)" data-am="አስተዳዳሪ (ሁሉም ፈቃዶች)">Admin (everything)</option></select></div>
+            <select id="ur"><option value="publisher" data-en="Publisher (posts and edits own announcements)" data-am="አሳታሚ (የራሱን ማስታወቂያዎች ያትማልና ያስተካክላል)">Publisher (posts and edits own announcements)</option><option value="contributor" data-en="Contributor (adds question sources and short notes only)" data-am="አስተባባሪ (የጥያቄ ምንጮችንና አጭር ማስታወሻዎችን ብቻ ይጨምራል)">Contributor (adds question sources and short notes only)</option><option value="admin" data-en="Admin (everything)" data-am="አስተዳዳሪ (ሁሉም ፈቃዶች)">Admin (everything)</option></select></div>
         </div>
         <div class="actions"><button class="primary" type="submit" data-en="Create account" data-am="መለያ ፍጠር">Create account</button></div>
       </form>
@@ -666,13 +666,19 @@ async function boot(){
 function start(user){
   me = user;
   $('loginView').hidden = true; $('appView').hidden = false;
-  $('who').textContent = `${user.full_name} · ${user.role === 'admin' ? 'Admin' : 'Publisher'}`;
+  $('who').textContent = `${user.full_name} · ${user.role === 'admin' ? 'Admin' : user.role === 'contributor' ? 'Contributor' : 'Publisher'}`;
   $('tabs').hidden = false;
   document.querySelector('#tabs [data-tab="staff"]').hidden = user.role !== 'admin';
   $('pageContentTabBtn').hidden = user.role !== 'admin';
   $('fundingTabBtn').hidden = user.role !== 'admin';
   if (!$('announcementEthYear').dataset.initialized) { initAnnouncementEthDate(); $('announcementEthYear').dataset.initialized = '1'; }
   initPortalForms();
+  if (user.role === 'contributor') {
+    // Contributors only see Question sources and Short notes
+    document.querySelectorAll('#tabs [data-tab]').forEach(b => { b.hidden = !['sources', 'notes'].includes(b.dataset.tab); });
+    showTab('sources'); loadSources(); loadNotes();
+    return;
+  }
   window.initPageUploads(user.role === 'admin');
   showTab('posts'); loadPosts(); loadNews(); loadSources(); loadNotes(); loadStories(); if (user.role === 'admin') { loadUsers(); loadTeachers(); loadFundingAll(); }
 }
@@ -957,7 +963,7 @@ async function loadUsers(){
   try{
     (await api('GET', '/api/admin/users')).forEach(u => {
       const row = el('div', 'item'), info = el('div');
-      info.append(el('h3', null, u.full_name), el('div', 'meta', `${u.username} · ${u.role === 'admin' ? 'Admin' : 'Publisher'}`));
+      info.append(el('h3', null, u.full_name), el('div', 'meta', `${u.username} · ${u.role === 'admin' ? 'Admin' : u.role === 'contributor' ? 'Contributor' : 'Publisher'}`));
       const act = el('div', 'actions'); act.style.marginTop = '0';
       const rs = el('button', 'ghost', 'Reset password'); rs.type = 'button';
       rs.onclick = async () => {

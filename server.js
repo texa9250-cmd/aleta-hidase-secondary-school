@@ -1,4 +1,3 @@
-try { process.loadEnvFile(); } catch {} // loads .env if present; host-panel variables also work
 const express = require('express');
 const { DatabaseSync } = require('node:sqlite');
 const bcrypt = require('bcryptjs');
@@ -14,7 +13,7 @@ const SECRET = process.env.JWT_SECRET || (
 );
 
 const CATEGORIES = ['Academic', 'Events', 'Sports', 'General'];
-const ROLES = ['admin', 'publisher'];
+const ROLES = ['admin', 'publisher', 'contributor'];
 const SUBJECTS = ['Mathematics','Physics','Chemistry','Biology','English','Aptitude','Geography','History','Economics','Civics','Information Technology'];
 const GRADES = ['9','10','11','12','all'];
 const NEWS_TAGS = ['General','Exam date','Registration','Rules','Results','Study tip'];
@@ -39,7 +38,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('admin','publisher')),
+  role TEXT NOT NULL CHECK (role IN ('admin','publisher','contributor')),
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS announcements (
@@ -54,6 +53,34 @@ CREATE TABLE IF NOT EXISTS announcements (
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );`);
+
+/* Older databases only allow the roles admin and publisher. Rebuild the users table once so that
+   the 'contributor' role can be saved. Foreign keys are switched off while it is rebuilt so that no
+   linked rows (announcements, sources, notes) are touched. */
+(function allowContributorRole() {
+  const row = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get();
+  if (!row || /'contributor'/.test(row.sql)) return;
+  const check = /role\s+IN\s*\(\s*'admin'\s*,\s*'publisher'\s*\)/i;
+  const head = /CREATE\s+TABLE\s+["`]?users["`]?/i;
+  if (!check.test(row.sql) || !head.test(row.sql)) { console.warn('WARNING: could not update the users table for the contributor role.'); return; }
+  const newSql = row.sql.replace(head, 'CREATE TABLE users_new').replace(check, "role IN ('admin','publisher','contributor')");
+  db.exec('PRAGMA foreign_keys = OFF');
+  try {
+    db.exec('BEGIN');
+    db.exec(newSql);
+    db.exec('INSERT INTO users_new SELECT * FROM users');
+    db.exec('DROP TABLE users');
+    db.exec('ALTER TABLE users_new RENAME TO users');
+    db.exec('COMMIT');
+    console.log("✅ users table updated: the 'contributor' role is now available");
+  } catch (e) {
+    try { db.exec('ROLLBACK'); } catch {}
+    console.error('ERROR: users table update failed:', e.message);
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON');
+  }
+})();
+
 
 const announcementColumns = new Set(
   db.prepare('PRAGMA table_info(announcements)').all().map(column => column.name)
@@ -136,6 +163,8 @@ function loginLimited(ip) {
   return a.count >= 10;
 }
 
+const CONTRIBUTOR_PATHS = /^\/api\/(me(\/|$)|admin\/short-notes|portal\/admin\/resources)/;
+
 function auth(req, res, next) {
   const m = /^Bearer (.+)$/.exec(req.get('Authorization') || '');
   if (!m) return res.status(401).json({ error: 'Please log in.' });
@@ -143,6 +172,10 @@ function auth(req, res, next) {
     const { id } = jwt.verify(m[1], SECRET);
     const user = db.prepare('SELECT id, username, full_name, role FROM users WHERE id = ?').get(id);
     if (!user) return res.status(401).json({ error: 'Account no longer exists.' });
+    // Contributors may only use their own account, question sources and short notes.
+    if (user.role === 'contributor' && !CONTRIBUTOR_PATHS.test(req.originalUrl.split('?')[0])) {
+      return res.status(403).json({ error: 'This account can only add question sources and short notes.' });
+    }
     req.user = user;
     next();
   } catch {
@@ -1334,7 +1367,7 @@ app.delete('/api/admin/funding/accounts/:id', auth, adminOnly, (req, res) => {
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'home.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
