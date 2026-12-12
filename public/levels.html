@@ -1,34 +1,215 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-en="Student levels | አለታ ህዳሴ" data-am="የተማሪዎች የመማር ደረጃዎች | አለታ ህዳሴ">Student levels | አለታ ህዳሴ</title>
-<link rel="stylesheet" href="./levels.css">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study timetable | አለታ ህዳሴ</title>
+<meta name="claude:search" content="A study timetable maker for Grade 9, 10 and 11 students, in Amharic or English. Students answer a few quick multiple-choice questions (Grade 11 students also choose Natural or Social Science) about their subjects, free time and goals, and get a weekly study timetable. Each session links to notes or practice questions. Also has direct buttons to open each grade’s study page.">
 <style>
-/* Match index.html nav */
-.lv-top{
-
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-   background: color-mix(in srgb, var(--surface) 94%, transparent);
-  
+:root{--bg:#f3f6fb;--sf:#fff;--tx:#101733;--mu:#55607f;--ln:#d9e1ef;--ac:#0b1f8a;--hi:#ff7a3d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Arial,"Noto Sans Ethiopic",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:#0f172a}
+.w{max-width:60rem;margin:0 auto;padding:0 1.1rem}
+header{background:#0f172a;border-bottom:1px solid burlywood;position:sticky;top:env(safe-area-inset-top,0px);z-index:50}header .w{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.1rem}
+.logo{color:coral;font-weight:700;font-size:1.8rem;text-decoration:none}header a{color:#e2e8f0;font-weight:500}header a:hover{color:#38bdf8;text-shadow:0 0 10px #38bdf8}
+.hero{background:#14206b;color:#fff;padding:40px 0;border-bottom:6px solid var(--hi)}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.15;margin:0 0 8px}.hero .lead{color:#d5dcf5}
+.lead,.step,.free,ul.tips,footer{color:var(--mu)}.lead{max-width:38rem;margin:0}.step{font-size:.9rem;margin:.2rem 0}
+.go{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin:.5rem 0 2.2rem}
+.go a,.card,.opt,.day{border:1px solid var(--ln);background:var(--sf);color:var(--tx)}
+.go a{border-radius:14px;padding:1rem;text-decoration:none;font-weight:700;font-size:1.15rem}
+.go a small{display:block;font-weight:400;color:var(--mu);font-size:.85rem}
+.go a:hover,.opt:hover{border-color:var(--ac)}
+.card{border-radius:18px;padding:1.4rem;margin:1.2rem 0 2.5rem}
+.bar{height:6px;background:var(--ln);border-radius:9px;overflow:hidden;margin-bottom:.8rem}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+h2{font-size:1.35rem;margin:.2rem 0 1rem}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.6rem}
+.opt{font:inherit;background:var(--bg);border-width:1.5px;border-radius:12px;padding:.75rem .9rem;text-align:left;cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,var(--sf))}.opt:disabled{opacity:.4;cursor:default}
+.nav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1.2rem;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:.65rem 1.1rem;cursor:pointer;background:var(--ac);color:var(--bg);text-decoration:none;display:inline-block}
+.btn.alt{background:none;color:var(--tx);border:1px solid var(--ln)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.7rem;margin:1rem 0}
+.day{border-radius:12px;padding:.8rem;background:var(--bg)}.day h3{margin:0 0 .5rem;font-size:1rem}
+.ses{display:block;text-decoration:none;color:var(--tx);background:var(--sf);border-left:3px solid var(--ac);border-radius:4px;padding:.3rem .55rem;margin-bottom:.45rem}
+.ses.hard{border-color:var(--hi)}.ses b{display:block;font-size:.95rem}.ses span{font-size:.82rem;color:var(--mu)}
+.sum{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}.pill{border:1px solid var(--ln);border-radius:999px;padding:.2rem .7rem;font-size:.85rem}
+ul.tips{padding-left:1.2rem}footer{font-size:.85rem;padding:0 0 2.5rem}
+.opt{overflow-wrap:anywhere}.opt small{display:block;margin-top:.2rem;font-size:.85rem;color:var(--mu)}.hint{margin:-.6rem 0 1rem;font-size:.95rem}#sp[hidden]{display:none!important}.spg{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin:.5rem 0 2.2rem}.spg a{border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:14px;padding:1rem;text-decoration:none;font-weight:700;font-size:1.15rem}.spg a small{display:block;font-weight:400;color:var(--mu);font-size:.85rem}.spg a:hover{border-color:var(--ac)}@media(max-width:34rem){.spg{grid-template-columns:1fr}}.go a[hidden]{display:none!important}.go[hidden],.gol[hidden]{display:none!important}.go.one{grid-template-columns:minmax(0,22rem)}
+@media(max-width:34rem){
+.w{padding:0 .9rem}header .w{padding:.6rem .9rem}.logo{font-size:1.45rem}
+.hero{padding:22px 0}.hero .lead{font-size:.95rem}.lang{justify-content:flex-start}
+.card{padding:1rem;border-radius:14px;margin:1rem 0 1.8rem}h2{font-size:1.15rem;margin-bottom:.8rem}
+.opts{grid-template-columns:1fr 1fr;gap:.5rem}.opt{min-height:3.2rem;padding:.65rem .7rem;font-size:.95rem}
+.nav>span:empty{display:none}.nav>#nx{flex:1}.nav>a.btn{flex:1 1 100%;text-align:center}.nav>span{display:flex;gap:.5rem;flex:1}.nav>span .btn{flex:1;text-align:center}.btn{padding:.8rem 1rem}
+.week{grid-template-columns:1fr}.ses{padding:.5rem .65rem}
+.go{grid-template-columns:1fr;gap:.5rem}.go a{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem}
 }
-.lv-page nav a{ font-size:1.05rem; font-weight:500; }
-.lv-page nav a:hover{ color:#38bdf8; text-shadow:0 0 10px #38bdf8; }
-.lv-logo{ color:coral; font-size:1.8rem; font-weight:700; }
-.lv-logo span{ color:darkgrey; }
-.lv-back-row{background:#f8fafc;border-bottom:1px solid #e2e8f0}
-.lv-back-in{width:min(1100px,100% - 40px);margin:0 auto;padding:13px 0 15px}
-.lv-back-link{display:inline-flex;align-items:center;gap:8px;padding:3px 0;color:#0e1a35;font-size:.92rem;font-weight:700;text-decoration:none}
-.lv-back-link:hover{color:#f08a5d;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-</style>
-<script src="./site-effects.js"></script></head>
-<body class="lv-page" data-page="hub">
-<header class="lv-top" id="lv-header"></header>
-<div class="lv-hero"><div class="lv-wrap"><h1 data-en="Student levels" data-am="የተማሪዎች የመማር ደረጃዎች">Student levels</h1>
-<p data-en="Choose your grade, then select the learning path that suits you: Foundation, Growth, or Excellence." data-am="ክፍልዎን ይምረጡ፤ ከዚያ የሚስማማዎትን የመማር መንገድ ይምረጡ፦ መሠረት፣ ዕድገት ወይም ልህቀት።">Choose your grade, then select the learning path that suits you: Foundation, Growth, or Excellence.</p></div></div>
-<main class="lv-wrap lv-block" id="hub"></main>
-<footer class="lv-foot" id="lv-footer"></footer>
-<script src="./levels-data.js"></script><script src="./levels.js"></script></body></html>
+@media(max-width:22rem){.opts{grid-template-columns:1fr}}
+@media print{header,.hero,.go,.gol,.nav,footer{display:none}.card{border:0}}
+:root[data-theme="dark"]{--bg:#0b1020;--sf:#141b36;--tx:#e8ecfb;--mu:#a3acd0;--ln:#2a3463;--ac:#7fb2ff;--hi:#ff8a5b;color-scheme:dark}
+.logo span{color:darkgrey}header .w{gap:.6rem 1.2rem;flex-wrap:wrap}
+header nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto}header nav a{text-decoration:none;padding:6px 0;border-bottom:3px solid transparent;transition:.3s}header nav a[aria-current]{border-bottom-color:var(--hi);color:#fff}
+.icon,.menu{border:1px solid #64748b;background:none;color:#fff;border-radius:8px;min-width:42px;min-height:42px;font:inherit;font-size:1.1rem;cursor:pointer}.menu{display:none;padding:0 12px;margin-left:auto;font-size:1rem}
+@media(max-width:820px){.menu{display:block}header nav{display:none;order:5;flex:1 1 100%;flex-direction:column;margin:0;padding-bottom:8px}header nav.open{display:flex}}
+.lang{display:flex;gap:.4rem;justify-content:flex-end;margin-bottom:.6rem}.lang button{font:inherit;font-size:.9rem;font-weight:600;padding:.3rem .9rem;border-radius:999px;border:1.5px solid #8a96d0;background:none;color:#fff;cursor:pointer}.lang button[aria-pressed="true"]{background:#fff;border-color:#fff;color:#14206b}
+</style></head>
+<body>
+<header><div class="w"><a class="logo" href="/home.html">አለታ <span>-ህዳሴ</span></a>
+<button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main"><a href="/home.html">Home</a><a href="/announcements.html">Announcement</a><a href="/achievement.html">Achievements</a><a href="/history.html">About</a><a href="/contact.html">Contact</a><a href="/levels.html" aria-current="page">Student levels</a><a href="/discuss.html">Discussion</a></nav>
+<button class="icon" id="lv-night" type="button" aria-label="Night mode">☾</button></div></header>
+<div class="hero"><div class="w"><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="am">አማርኛ</button><button type="button" data-lang="en">English</button></div><h1 id="t-h1">Plan your study week</h1>
+<p class="lead" id="t-lead"></p></div></div>
+<main class="w">
+<section class="card" id="app" aria-live="polite"></section>
+<p class="step gol" id="t-gol"></p>
+<div class="go">
+<a href="/portal/grade.html?grade=9" data-g="9"></a>
+<a href="/portal/grade.html?grade=10" data-g="10"></a>
+<a href="/portal/grade.html?grade=11" data-g="11"></a>
+</div>
+<div id="sp" hidden><p class="step" id="t-sp"></p><div class="spg"><a href="/portal/grade.html?grade=11&amp;stream=natural" data-s="natural"></a><a href="/portal/grade.html?grade=11&amp;stream=social" data-s="social"></a></div></div>
+</main>
+<footer><div class="w" id="t-foot"></div></footer>
+<script>
+(function(){
+const P='/portal/grade.html',VIS='/portal/visualizer.html',KEY='aleta-study-plan';
+const S=['Mathematics','English','Geography','History','Economics','Citizenship Education','Information Technology (IT)','Physics','Chemistry','Biology'];
+const SAM={Mathematics:'ሂሳብ',English:'እንግሊዝኛ',Physics:'ፊዚክስ',Chemistry:'ኬሚስትሪ',Biology:'ባዮሎጂ',Geography:'ጂኦግራፊ',History:'ታሪክ','Citizenship Education':'ሥነ ዜጋ','Information Technology (IT)':'መረጃ ቴክኖሎጂ (IT)',Economics:'ኢኮኖሚክስ',Agriculture:'ግብርና'};
+const NAT=['Mathematics','English','Physics','Chemistry','Biology','Agriculture','Information Technology (IT)'];
+const SOC=['Mathematics','English','Geography','History','Economics','Citizenship Education','Information Technology (IT)'];
+const LAB=new Set(['Mathematics','Physics','Chemistry','Biology']);
+const TX={
+en:{h1:'Plan your study week',lead:'Answer a few quick questions and get a weekly timetable made for you. Every session links straight to the notes or questions you need.',gol:'Just want to study now? Open your grade:',open:'Open study page',foot:'Your answers and timetable are saved only on this device.',grade:g=>'Grade '+g,qof:(a,b)=>`Question ${a} of ${b}`,pick:n=>`Pick up to ${n}.`,back:'Back',next:'Next',skip:'Skip',title:g=>`Your Grade ${g} study week`,week:x=>x+' a week',ses:n=>n+' sessions',focus:'Focus: ',stream:{natural:'Natural Science',social:'Social Science'},sp:'Grade 11 has two streams. Choose yours to open your study space:',need:'Choose your grade on the home page first, then come back to plan your study week.',home:'Go to the home page',per:'Weekly time per subject',clock:'Times are in Ethiopian time.',free:'Free day. Rest well.',go:g=>`Start studying in my Grade ${g} study space`,edit:'Change my answers',neu:'Start over',h:'h',m:'m',
+ ty:{Notes:'Notes',Practice:'Practice',Past:'Past exam',Lab:'Visual lab'},days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+ tip:{hard:'Orange sessions are your hardest subjects. Read the notes first, then try questions.',near:'Your exam is close: do past exams with a timer, like the real thing.',short:'Short sessions suit you now. Try adding 5 minutes every two weeks.',catch:'Catching up: finish one topic fully before moving to the next.',brk:'Use the 10-minute breaks: stand up, drink water, and keep your phone away.'}},
+am:{h1:'የሳምንቱን የጥናት እቅድ ያዘጋጁ',lead:'ጥቂት አጫጭር ጥያቄዎችን ይመልሱ፤ ለእርስዎ የተዘጋጀ የሳምንት የጥናት ሰንጠረዥ ያግኙ። እያንዳንዱ የጥናት ጊዜ ወደሚያስፈልግዎ ማስታወሻ ወይም ጥያቄ በቀጥታ ይወስድዎታል።',gol:'አሁኑኑ ማጥናት ይፈልጋሉ? ክፍልዎን ይክፈቱ፦',open:'የጥናት ገጹን ይክፈቱ',foot:'መልሶችዎና የጥናት ሰንጠረዥዎ የሚቀመጡት በዚህ መሣሪያ ላይ ብቻ ነው።',grade:g=>g+'ኛ ክፍል',qof:(a,b)=>`ጥያቄ ${a} ከ${b}`,pick:n=>`እስከ ${n} ይምረጡ።`,back:'ተመለስ',next:'ቀጣይ',skip:'እለፍ',title:g=>`የ${g}ኛ ክፍል የሳምንት የጥናት ሰንጠረዥዎ`,week:x=>'በሳምንት '+x,ses:n=>n+' የጥናት ጊዜዎች',focus:'ትኩረት፦ ',stream:{natural:'የተፈጥሮ ሳይንስ',social:'የማኅበራዊ ሳይንስ'},sp:'የ11ኛ ክፍል ሁለት የትምህርት መስኮች አሉት። የጥናት ቦታዎን ለመክፈት የእርስዎን ይምረጡ፦',need:'መጀመሪያ በመነሻ ገጹ ላይ ክፍልዎን ይምረጡ፤ ከዚያ ተመልሰው የሳምንቱን የጥናት እቅድ ያዘጋጁ።',home:'ወደ መነሻ ገጽ ሂድ',per:'በየትምህርቱ የሳምንት ጊዜ',clock:'ሰዓቶቹ በኢትዮጵያ የሰዓት አቆጣጠር ናቸው።',free:'የእረፍት ቀን። በደንብ ያርፉ።',go:g=>`ማጥናት ጀምር፦ ወደ ${g}ኛ ክፍል የጥናት ቦታዬ ግባ`,edit:'መልሶቼን ቀይር',neu:'እንደገና ጀምር',h:' ሰዓት',m:' ደቂቃ',
+ ty:{Notes:'ማስታወሻ',Practice:'ልምምድ',Past:'ያለፈ ፈተና',Lab:'የእይታ ቤተ ሙከራ'},days:['ሰኞ','ማክሰኞ','ረቡዕ','ሐሙስ','ዓርብ','ቅዳሜ','እሁድ'],
+ tip:{hard:'ብርቱካናማዎቹ በጣም የሚከብዱዎት ትምህርቶች ናቸው። መጀመሪያ ማስታወሻውን ያንብቡ፤ ከዚያ ጥያቄዎችን ይሞክሩ።',near:'ፈተናዎ ቀርቧል፦ ያለፉ ፈተናዎችን እንደ እውነተኛው ፈተና ሰዓት ይዘው ይሥሩ።',short:'አሁን አጭር የጥናት ጊዜ ይስማማዎታል። በየሁለት ሳምንቱ 5 ደቂቃ ለመጨመር ይሞክሩ።',catch:'ያመለጡዎትን ለማካካስ፦ ወደ ቀጣዩ ከመሄድዎ በፊት አንዱን ርዕስ ሙሉ በሙሉ ይጨርሱ።',brk:'የ10 ደቂቃ እረፍቶቹን ይጠቀሙ፦ ይነሡ፣ ውሃ ይጠጡ፣ ስልክዎን ያርቁ።'}}};
+const Q=[
+{k:'grade',q:['Which grade are you in?','ስንተኛ ክፍል ነዎት?'],o:[['9','Grade 9','9ኛ ክፍል'],['10','Grade 10','10ኛ ክፍል'],['11','Grade 11','11ኛ ክፍል']]},
+{k:'stream',only:'11',q:['Which stream are you in?','የትኛው የትምህርት መስክ ላይ ነዎት?'],h:['Grade 11 students study either Natural Science or Social Science. Your subjects and timetable depend on this.','የ11ኛ ክፍል ተማሪዎች የተፈጥሮ ሳይንስ ወይም የማኅበራዊ ሳይንስ ይማራሉ። የትምህርቶችዎና የጥናት ሰንጠረዥዎ ይዘት በዚህ ይወሰናል።'],o:[['natural','Natural Science|Maths, Physics, Chemistry, Biology, Agriculture','የተፈጥሮ ሳይንስ|ሂሳብ፣ ፊዚክስ፣ ኬሚስትሪ፣ ባዮሎጂ፣ ግብርና'],['social','Social Science|Geography, History, Economics','ማኅበራዊ ሳይንስ|ጂኦግራፊ፣ ታሪክ፣ ኢኮኖሚክስ']]},
+{k:'hard',max:3,o:'S',q:['Which subjects feel hardest for you?','የትኞቹ ትምህርቶች በጣም ይከብዱዎታል?']},
+{k:'easy',max:3,o:'S',q:['Which subjects feel easiest for you?','የትኞቹ ትምህርቶች ይቀሉዎታል?']},
+{k:'focus',o:'S',q:['Which one subject do you most want to improve this month?','በዚህ ወር ይበልጥ ማሻሻል የሚፈልጉት አንድ ትምህርት የትኛው ነው?']},
+{k:'wd',q:['How long can you study on a school day?','በትምህርት ቀን ምን ያህል ጊዜ ማጥናት ይችላሉ?'],o:[['30','30 minutes','30 ደቂቃ'],['60','1 hour','1 ሰዓት'],['120','2 hours','2 ሰዓት'],['180','3 hours or more','3 ሰዓት ወይም ከዚያ በላይ']]},
+{k:'we',q:['How long can you study on a weekend day?','ቅዳሜና እሁድ በቀን ምን ያህል ጊዜ ማጥናት ይችላሉ?'],o:[['0','I don’t study on weekends','ቅዳሜና እሁድ አላጠናም'],['90','About 1½ hours','ወደ 1 ሰዓት ተኩል'],['180','About 3 hours','ወደ 3 ሰዓት'],['240','4 hours or more','4 ሰዓት ወይም ከዚያ በላይ']]},
+{k:'off',q:['Which day do you want completely free?','ሙሉ በሙሉ እረፍት የሚፈልጉት የትኛውን ቀን ነው?'],o:[['none','No free day','የእረፍት ቀን አያስፈልገኝም'],['5','Saturday','ቅዳሜ'],['6','Sunday','እሁድ']]},
+{k:'when',q:['What time do you want to start studying on school days?','በትምህርት ቀናት ጥናት መጀመር የሚፈልጉት ስንት ሰዓት ላይ ነው?'],h:['Choose the start time you can keep every day. Each option shows Ethiopian time first, then international time.','በየቀኑ መጠበቅ የሚችሉትን የመጀመሪያ ሰዓት ይምረጡ። እያንዳንዱ አማራጭ በኢትዮጵያ ሰዓት፣ ከዚያ በዓለም አቀፍ ሰዓት ይታያል።'],o:[
+ ['m','Early morning|Start at 12:00 (6:00 AM)','በማለዳ|ጠዋት 12:00 ይጀምራል (6:00 AM)'],
+ ['a','After school|Start at 10:30 (4:30 PM)','ከትምህርት በኋላ|ከሰዓት 10:30 ይጀምራል (4:30 PM)'],
+ ['e','Early evening|Start at 12:00 (6:00 PM)','በምሽት መጀመሪያ|ምሽት 12:00 ይጀምራል (6:00 PM)'],
+ ['n','Later at night|Start at 2:00 (8:00 PM)','ምሽት ዘግይቶ|ምሽት 2:00 ይጀምራል (8:00 PM)']]},
+{k:'len',q:['How long can you focus before you need a break?','እረፍት ሳያስፈልግዎ ለምን ያህል ጊዜ ትኩረት ማድረግ ይችላሉ?'],o:[['25','About 25 minutes','ወደ 25 ደቂቃ'],['40','About 40 minutes','ወደ 40 ደቂቃ'],['50','50 minutes or more','50 ደቂቃ ወይም ከዚያ በላይ']]},
+{k:'goal',q:['What’s your main goal right now?','አሁን ዋና ግብዎ ምንድን ነው?'],o:[['keep','Keep up with class','ከክፍሉ ትምህርት ጋር እኩል መሄድ'],['exam','Prepare for an exam','ለፈተና መዘጋጀት'],['catch','Catch up on topics I missed','ያመለጡኝን ርዕሶች ማካካስ']]},
+{k:'exam',q:['When is your next big exam?','ቀጣዩ ትልቅ ፈተናዎ መቼ ነው?'],o:[['far','More than 3 months away','ከ3 ወር በላይ ይቀረዋል'],['mid','1 to 3 months away','ከ1 እስከ 3 ወር ይቀረዋል'],['near','Less than a month away','ከአንድ ወር ያነሰ ይቀረዋል'],['none','I’m not sure','እርግጠኛ አይደለሁም']]},
+{k:'style',q:['How do you learn best?','በየትኛው መንገድ በተሻለ ይማራሉ?'],o:[['read','Reading notes','ማስታወሻ በማንበብ'],['prac','Doing practice questions','የልምምድ ጥያቄዎችን በመሥራት'],['see','Seeing it animated or drawn','በምስልና በእንቅስቃሴ በማየት']]}
+];
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Ethiopian clock: the day's first hour starts at 6:00 international time (12:00 Ethiopian). */
+const fmt=m=>(((Math.floor(m/60)+6)%12)||12)+':'+String(m%60).padStart(2,'0');
+const PER={en:['night','morning','afternoon','evening'],am:['ሌሊት','ጠዋት','ከሰዓት በኋላ','ምሽት']};
+const span=(a,b)=>{const p=PER[lang][Math.floor(Math.floor(a/60)%24/6)],t=fmt(a)+'–'+fmt(b);return lang==='am'?p+' '+t:t+' '+p;};
+let A={},i=0,mode='ask',lang='am';
+const subs=()=>A.grade==='11'?(A.stream==='social'?SOC:NAT):S;
+const UG=(()=>{const ok=g=>['9','10','11'].includes(g);let g=new URLSearchParams(location.search).get('grade');if(ok(g)){try{localStorage.setItem('aleta-grade',g)}catch(x){}}else{try{g=localStorage.getItem('aleta-grade')}catch(x){g=null}}return ok(g)?g:null})();/* grade chosen on the home page: from the link, or remembered from the home page click */
+const QL=()=>Q.filter(q=>(!q.only||q.only===String(A.grade))&&q.k!=='grade');
+const clean=()=>{if(A.grade!=='11')delete A.stream;const s=subs();['hard','easy'].forEach(k=>{if(A[k])A[k]=A[k].filter(x=>s.includes(x))});if(A.focus&&!s.includes(A.focus))delete A.focus;};
+const sx=()=>A.grade==='11'&&A.stream?'&stream='+A.stream:'';
+try{let v=localStorage.getItem('lv_lang');try{v=JSON.parse(v)}catch(x){}if(v==='en'||v==='am')lang=v}catch(x){}
+const T=()=>TX[lang],sn=s=>lang==='am'?SAM[s]:s,L=(en,am)=>lang==='am'?am:en;
+const hm=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+T().h:'')+(h&&r?' ':'')+(r?r+T().m:'')};
+
+function statics(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  ['h1','lead','gol','foot'].forEach(k=>$('t-'+k).textContent=T()[k]);
+  document.querySelector('.go').classList.toggle('one',!!UG);
+  $('t-sp').textContent=T().sp;document.querySelectorAll('#sp a').forEach(a=>a.innerHTML=e(T().stream[a.dataset.s])+'<small>'+e(T().open)+'</small>');
+  document.querySelectorAll('.go a').forEach(a=>{a.hidden=!!UG&&a.dataset.g!==UG;a.innerHTML=e(T().grade(a.dataset.g))+'<small>'+e(T().open)+'</small>'});
+}
+function opts(q){if(q.o!=='S')return q.o.map(o=>[o[0],L(o[1],o[2])]);const h=A.hard||[];return (q.k==='easy'?subs().filter(x=>!h.includes(x)):subs()).map(x=>[x,sn(x)]);}
+function ask(){
+  mode='ask';if(!A.grade){const X0=T();app.innerHTML=`<h2>${X0.need}</h2><div class="nav"><a class="btn" href="/index.html">${X0.home}</a></div>`;return}
+  const QQ=QL(),q=QQ[i],many=!!q.max,sel=many?(A[q.k]||[]):A[q.k],X=T();
+  app.innerHTML=`<div class="bar"><i style="width:${i/QQ.length*100}%"></i></div><p class="step">${X.qof(i+1,QQ.length)}</p><h2>${L(q.q[0],q.q[1])}</h2>${many?`<p class="step" style="margin:-.6rem 0 .8rem">${X.pick(q.max)}</p>`:''}${q.h?`<p class="step hint">${e(L(q.h[0],q.h[1]))}</p>`:''}<div class="opts">`+
+  opts(q).map(([v,l])=>{const on=many?sel.includes(v):sel===v;return `<button class="opt" data-v="${e(v)}" aria-pressed="${on}" ${many&&!on&&sel.length>=q.max?'disabled':''}>${e(l.split('|')[0])}${l.includes('|')?`<small>${e(l.split('|')[1])}</small>`:''}</button>`;}).join('')+
+  `</div><div class="nav"><span>${i?`<button class="btn alt" id="bk">${X.back}</button>`:''}</span>${many?`<button class="btn" id="nx">${sel.length?X.next:X.skip}</button>`:''}</div>`;
+}
+function next(){
+  const q=QL()[i];
+  if(q.max&&!A[q.k])A[q.k]=[];
+  if(q.k==='grade'||q.k==='stream')clean();
+  if(q.k==='hard'&&A.easy)A.easy=A.easy.filter(x=>!A.hard.includes(x));
+  if(++i<QL().length)ask();else{try{localStorage.setItem(KEY,JSON.stringify(A));if(A.stream)localStorage.setItem('aleta-stream',A.stream)}catch(x){}show();}
+}
+function plan(){
+  const SB=subs(),Ln=+A.len,hard=(A.hard||[]).filter(x=>SB.includes(x)),w={},c={},k={};
+  SB.forEach(s=>{w[s]=2;c[s]=0;k[s]=0});
+  hard.forEach(s=>w[s]=3.5);(A.easy||[]).filter(x=>SB.includes(x)).forEach(s=>w[s]=1);if(A.focus&&w[A.focus]!=null)w[A.focus]+=2;
+  let base={keep:['Notes','Practice'],catch:['Notes','Notes','Practice'],exam:['Practice','Past','Notes']}[A.goal];
+  if(A.exam==='near')base=['Past','Practice','Past','Notes'];
+  if(A.style==='prac')base.push('Practice');if(A.style==='read')base.push('Notes');
+  return [0,1,2,3,4,5,6].map(di=>{
+    let m=di<5?+A.wd:+A.we;if(A.off===String(di))m=0;
+    const len=Math.min(Ln,m),n=m?Math.max(1,Math.floor(m/len)):0,it=[];
+    let t=di<5?{m:360,a:990,e:1080,n:1200}[A.when]||990:540,last=null;
+    for(let j=0;j<n;j++){
+      let s=null,bv=-1;SB.forEach(x=>{if(x===last)return;const v=w[x]/(c[x]+1);if(v>bv){bv=v;s=x}});
+      c[s]++;last=s;
+      let ty=hard.includes(s)&&k[s]===0?'Notes':base[k[s]%base.length];
+      if(A.style==='see'&&LAB.has(s)&&k[s]%3===2)ty='Lab';
+      k[s]++;
+      const url=ty==='Lab'?VIS+'?grade='+A.grade+sx():P+'?grade='+A.grade+sx()+'&subject='+encodeURIComponent(s)+(ty==='Notes'?'#notes':'#sources');
+      it.push({s,ty,a:t,b:t+len,url,h:hard.includes(s)});t+=len+10;
+    }
+    return{di,it};
+  });
+}
+function show(){
+  mode='show';const X=T(),p=plan(),per={};let tot=0,n=0;
+  p.forEach(d=>d.it.forEach(x=>{tot+=x.b-x.a;n++;per[x.s]=(per[x.s]||0)+x.b-x.a}));
+  const tips=[];
+  if((A.hard||[]).length)tips.push(X.tip.hard);
+  if(A.exam==='near')tips.push(X.tip.near);
+  if(A.len==='25')tips.push(X.tip.short);
+  if(A.goal==='catch')tips.push(X.tip.catch);
+  tips.push(X.tip.brk);
+  app.innerHTML=`<h2>${X.title(e(A.grade))}</h2><div class="sum">${A.grade==='11'&&A.stream?`<span class="pill">${e(X.stream[A.stream])}</span>`:''}<span class="pill">${X.week(hm(tot))}</span><span class="pill">${X.ses(n)}</span>${A.focus?`<span class="pill">${X.focus}${e(sn(A.focus))}</span>`:''}</div><p class="step">${X.clock}</p><div class="week">`+
+  p.map(d=>`<div class="day"><h3>${X.days[d.di]}</h3>`+(d.it.length?d.it.map(x=>`<a class="ses${x.h?' hard':''}" href="${e(x.url)}"><b>${e(sn(x.s))}</b><span>${span(x.a,x.b)} · ${X.ty[x.ty]}</span></a>`).join(''):`<p class="free">${X.free}</p>`)+'</div>').join('')+
+  `</div><p class="step">${X.per}</p><div class="sum">`+Object.keys(per).sort((a,b)=>per[b]-per[a]).map(s=>`<span class="pill">${e(sn(s))} ${hm(per[s])}</span>`).join('')+
+  `</div><ul class="tips">${tips.map(t=>`<li>${t}</li>`).join('')}</ul><div class="nav"><a class="btn" href="${P}?grade=${e(A.grade)}${e(sx())}">${X.go(e(A.grade))}</a><span><button class="btn alt" id="edit">${X.edit}</button> <button class="btn alt" id="new">${X.neu}</button></span></div>`;
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{
+  lang=b.dataset.lang;try{localStorage.setItem('lv_lang',JSON.stringify(lang))}catch(x){}
+  statics();mode==='show'?show():ask();
+}));
+app.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='bk'){i--;return ask()}
+  if(b.id==='nx')return next();
+  if(b.id==='edit'){i=0;return ask()}
+  if(b.id==='new'){A=UG?{grade:UG}:{};i=0;try{localStorage.removeItem(KEY)}catch(x){}return ask()}
+  const v=b.dataset.v,q=QL()[i];if(v==null)return;
+  if(q.max){const a=A[q.k]=A[q.k]||[],j=a.indexOf(v);j<0?a.push(v):a.splice(j,1);ask();}
+  else{A[q.k]=v;next();}
+});
+const night=$('lv-night');let th='light';
+const theme=t=>{document.documentElement.dataset.theme=t;night.textContent=t==='dark'?'☀':'☾';night.setAttribute('aria-pressed',t==='dark');};
+try{th=localStorage.getItem('lv_theme')==='dark'?'dark':'light'}catch(x){}
+theme(th);
+night.addEventListener('click',()=>{th=th==='dark'?'light':'dark';theme(th);try{localStorage.setItem('lv_theme',th)}catch(x){}});
+const mb=document.querySelector('.menu'),nv=$('nav');
+mb.addEventListener('click',()=>mb.setAttribute('aria-expanded',nv.classList.toggle('open')));
+document.querySelector('.go a[data-g="11"]').addEventListener('click',ev=>{ev.preventDefault();const sp=$('sp');sp.hidden=false;sp.scrollIntoView({behavior:'smooth',block:'nearest'})});
+statics();
+try{const s=localStorage.getItem(KEY);if(s)A=JSON.parse(s)||{}}catch(x){A={}}
+if(A.stream==='nat')A.stream='natural';if(A.stream==='soc')A.stream='social';
+if(UG&&A.grade!==UG)A={grade:UG};
+clean();
+if(A.grade&&A.len&&A.style&&(A.grade!=='11'||A.stream))show();else{A=UG?{grade:UG}:{};ask();}
+})();
+</script>
+</body></html>
