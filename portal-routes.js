@@ -7,6 +7,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
+const GRADE_SUBJECTS = require('./public/grade-subjects');
 
 const STARTER_SOURCES = [
   {
@@ -136,7 +137,7 @@ const STARTER_SOURCES = [
     "url": "https://kehulum.com/textbook/grade-12"
   }
 ];
-const SUBJECTS = ["Mathematics","Physics","Chemistry","Biology","English","Aptitude","Geography","History","Economics","Civics"];
+const SUBJECTS = GRADE_SUBJECTS.ALL;
 const STREAMS = ['natural', 'social', 'both'];
 const GRADES = ['9', '10', '11', '12', 'all'];
 const TYPES = ['Past exam', 'Textbook', 'Practice', 'Video', 'Reference', 'Notes'];
@@ -287,10 +288,11 @@ function readRes(b) {
   const title = clean(b.title, 150), description = clean(b.description, 500), year = clean(b.year, 20);
   const grade = String(b.grade ?? '12');
   if (title.length < 3) return {error: 'Please write a title.'};
-  if (!['All subjects', ...SUBJECTS].includes(b.subject)) return {error: 'Choose a subject.'};
-  if (!STREAMS.includes(b.stream)) return {error: 'Choose a stream.'};
-  if (!TYPES.includes(b.type)) return {error: 'Choose a type.'};
   if (!GRADES.includes(grade)) return {error: 'Choose a grade.'};
+  if (!STREAMS.includes(b.stream)) return {error: 'Choose a stream.'};
+  if (!GRADE_SUBJECTS.isValidSubject(grade, b.stream, b.subject))
+    return {error: 'Choose a subject supported by this grade and stream.'};
+  if (!TYPES.includes(b.type)) return {error: 'Choose a type.'};
   const kind = b.kind === 'link' ? 'link' : 'file';
   let url = '';
   if (kind === 'link') { url = clean(b.url, 500); if (!httpUrl(url)) return {error: 'Please enter a full link that starts with https://'}; }

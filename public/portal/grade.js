@@ -59,12 +59,8 @@
     if (STREAM_NAME[fromLink]) { try { localStorage.setItem('aleta-stream', STREAM); } catch (e) {} }
   }
 
-  /* Subjects: Grade 9 and 10 have 10 subjects; Grade 11 shows only the subjects of the chosen stream. */
-  const COMMON = ['Mathematics', 'English', 'Geography', 'History', 'Economics', 'Citizenship Education', 'Information Technology (IT)', 'Physics', 'Chemistry', 'Biology'];
-  const NAT = ['Mathematics', 'English', 'Physics', 'Chemistry', 'Biology', 'Agriculture', 'Information Technology (IT)'];
-  const SOC = ['Mathematics', 'English', 'Geography', 'History', 'Economics', 'Citizenship Education', 'Information Technology (IT)'];
-  const SUBJ = {'9': COMMON, '10': COMMON, '11': STREAM === 'social' ? SOC : NAT};
-  const subjects = SUBJ[GRADE];
+  /* Subjects: Grade 9 and 10 share a list; Grade 11 depends on the selected stream. */
+  const subjects = window.ALETA_GRADE_SUBJECTS.forGrade(GRADE, STREAM);
   const inGrade = s => subjects.includes(s) || s === 'All subjects';
   /* Older notes or uploads may use other names for the same subject. */
   const ALIAS = {'Civics': 'Citizenship Education', 'Citizenship': 'Citizenship Education', 'Civic Education': 'Citizenship Education',
@@ -281,9 +277,10 @@
   });
 
   draw(); drawSubjects();
-  getJSON('/api/grade/resources?grade=' + GRADE).then(rows => {
+  getJSON('/api/grade/resources?grade=' + GRADE + (STREAM ? '&stream=' + STREAM : '')).then(rows => {
     if (Array.isArray(rows)) {
-      const rs = rows.map(r => Object.assign({}, r, {subject: canon(r.subject)})).filter(r => inGrade(r.subject));
+      const rs = rows.map(r => Object.assign({}, r, {subject: canon(r.subject)})).filter(r =>
+        inGrade(r.subject) && (GRADE !== '11' || !r.stream || r.stream === 'both' || r.stream === STREAM));
       sources = rs.filter(r => r.type !== 'Notes'); notePdfs = rs.filter(r => r.type === 'Notes');
     } else serverOk = false;
     drawSubjects(); draw();

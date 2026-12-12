@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
+const GRADE_SUBJECTS = require('./public/grade-subjects');
 
 const PORT = process.env.PORT || 3000;
 const SECRET = process.env.JWT_SECRET || (
@@ -14,7 +15,7 @@ const SECRET = process.env.JWT_SECRET || (
 
 const CATEGORIES = ['Academic', 'Events', 'Sports', 'General'];
 const ROLES = ['admin', 'publisher', 'contributor'];
-const SUBJECTS = ['Mathematics','Physics','Chemistry','Biology','English','Aptitude','Geography','History','Economics','Civics','Information Technology'];
+const SUBJECTS = GRADE_SUBJECTS.ALL;
 const GRADES = ['9','10','11','12','all'];
 const NEWS_TAGS = ['General','Exam date','Registration','Rules','Results','Study tip'];
 const SRC_TYPES = ['Past exam','Textbook','Practice','Video','Reference','Notes'];
@@ -910,15 +911,23 @@ app.get('/api/portal/resources', (req, res) => {
 app.get('/api/grade/resources', (req, res) => {
   const g = String(req.query.grade ?? '');
   if (!GRADES.includes(g) || g === 'all') return res.status(400).json({ error: 'Choose a grade.' });
-  res.json(db.prepare(`SELECT id,title,subject,stream,type,year,description,url,file_name,file_size,grade,note_text
-    FROM portal_resources WHERE published=1 AND grade IN (?, 'all') ORDER BY id DESC`).all(g)
+  const stream = String(req.query.stream ?? '');
+  if (g === '11' && !['natural', 'social'].includes(stream))
+    return res.status(400).json({ error: 'Choose a Grade 11 stream.' });
+  const rows = g === '11'
+    ? db.prepare(`SELECT id,title,subject,stream,type,year,description,url,file_name,file_size,grade,note_text
+        FROM portal_resources WHERE published=1 AND grade IN (?, 'all')
+        AND (stream = ? OR stream = 'both' OR stream = '') ORDER BY id DESC`).all(g, stream)
+    : db.prepare(`SELECT id,title,subject,stream,type,year,description,url,file_name,file_size,grade,note_text
+        FROM portal_resources WHERE published=1 AND grade IN (?, 'all') ORDER BY id DESC`).all(g);
+  res.json(rows
     .map(r => ({ ...r, file_url: r.file_name ? `/api/portal/resources/${r.id}/file` : null })));
 });
 
 /* ---------- DEDICATED SHORT NOTES ROUTES (Bypasses portal-routes.js) ---------- */
 
 app.get('/api/admin/short-notes', auth, (req, res) => {
-  res.json(db.prepare(`SELECT id, title, subject, grade, description, published, note_text
+  res.json(db.prepare(`SELECT id, title, subject, stream, grade, description, published, note_text
     FROM portal_resources WHERE type='Notes' ORDER BY id DESC`).all().map(r => ({ ...r, published: !!r.published })));
 });
 
@@ -926,17 +935,22 @@ app.post('/api/admin/short-notes', auth, (req, res) => {
   const title = String(req.body.title ?? '').trim();
   const subject = String(req.body.subject ?? '').trim();
   const grade = String(req.body.grade ?? '12');
+  const stream = grade === '11' ? String(req.body.stream ?? '') : 'both';
   const desc = String(req.body.description ?? '').trim();
   const pub = req.body.published ? 1 : 0;
   const noteText = String(req.body.note_text ?? '').trim();
 
   if (!title) return res.status(400).json({ error: 'Title is required.' });
-  if (!SUBJECTS.includes(subject)) return res.status(400).json({ error: 'Choose a valid subject.' });
+  if (!GRADES.includes(grade)) return res.status(400).json({ error: 'Choose a valid grade.' });
+  if (grade === '11' && !['natural', 'social'].includes(stream))
+    return res.status(400).json({ error: 'Choose a Grade 11 stream.' });
+  if (!GRADE_SUBJECTS.isValidSubject(grade, stream, subject))
+    return res.status(400).json({ error: 'Choose a subject supported by this grade and stream.' });
 
   try {
     const r = db.prepare(`INSERT INTO portal_resources (title, subject, stream, type, year, description, url, published, author_id, grade, note_text)
-      VALUES (?, ?, 'both', 'Notes', '', ?, '', ?, ?, ?, ?)`)
-      .run(title, subject, desc, pub, req.user.id, grade, noteText);
+      VALUES (?, ?, ?, 'Notes', '', ?, '', ?, ?, ?, ?)`)
+      .run(title, subject, stream, desc, pub, req.user.id, grade, noteText);
     res.status(201).json({ id: Number(r.lastInsertRowid) });
   } catch (err) {
     console.error('DB Insert Error:', err);

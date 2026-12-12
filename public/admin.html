@@ -256,13 +256,9 @@ button{min-height:42px;touch-action:manipulation;}
   <div id="sourcesTab" hidden>
     <div class="panel">
       <h2 id="srcFormTitle" data-en="Add a question source" data-am="የጥያቄ ምንጭ ጨምር">Add a question source</h2>
-      <p class="hint" data-en="Upload a PDF (past exam, textbook, practice set) or link to another website. Select Grade 9–12 or all grades to choose exactly which students see it." data-am="የPDF ፋይል (ያለፈ ፈተና፣ የመማሪያ መጽሐፍ ወይም የልምምድ ስብስብ) ይጫኑ ወይም ወደ ሌላ ድረ ገጽ አገናኝ ያስገቡ። የትኞቹ ተማሪዎች እንደሚያዩት ለመወሰን ከ9ኛ እስከ 12ኛ ክፍል ወይም ሁሉም ክፍሎች ይምረጡ።">Upload a PDF (past exam, textbook, practice set) or link to another website. Select Grade 9–12 or all grades to choose exactly which students see it.</p>
+      <p class="hint" data-en="Upload a PDF (past exam, textbook, practice set) or link to another website. Choose the grade and, for Grade 11, the stream; subject options match the student pages." data-am="የPDF ፋይል (ያለፈ ፈተና፣ የመማሪያ መጽሐፍ ወይም የልምምድ ስብስብ) ይጫኑ ወይም ወደ ሌላ ድረ ገጽ አገናኝ ያስገቡ። ክፍሉን፣ እና ለ11ኛ ክፍል የትምህርት መስኩን ይምረጡ፤ የትምህርት ዓይነቶቹ ከተማሪዎች ገጾች ጋር ይዛመዳሉ።">Upload a PDF (past exam, textbook, practice set) or link to another website. Choose the grade and, for Grade 11, the stream; subject options match the student pages.</p>
       <form id="srcForm">
         <label for="stt"><span data-en="Title" data-am="ርዕስ">Title</span></label><input id="stt" maxlength="150" required placeholder="For example: Mathematics national exam 2016 E.C" data-en-placeholder="For example: Mathematics national exam 2016 E.C" data-am-placeholder="ለምሳሌ፦ የሂሳብ አገር አቀፍ ፈተና 2016 ዓ.ም.">
-        <div class="row">
-          <div><label for="ss"><span data-en="Subject" data-am="ትምህርት ዓይነት">Subject</span></label><select id="ss"></select></div>
-          <div><label for="sst"><span data-en="Stream" data-am="የትምህርት ክፍል">Stream</span></label><select id="sst"></select></div>
-        </div>
         <label for="sg"><span data-en="Student destination" data-am="የተማሪዎች መዳረሻ">Student destination</span></label>
         <select id="sg">
           <option value="12" data-en="Grade 12 students" data-am="12ኛ ክፍል ተማሪዎች">Grade 12 students</option>
@@ -271,6 +267,10 @@ button{min-height:42px;touch-action:manipulation;}
           <option value="11" data-en="Grade 11" data-am="11ኛ ክፍል">Grade 11</option>
           <option value="all" data-en="All grades (9–12)" data-am="ሁሉም ክፍሎች (9–12)">All grades (9–12)</option>
         </select>
+        <div class="row">
+          <div id="sourceStreamField"><label for="sst"><span data-en="Stream" data-am="የትምህርት ክፍል">Stream</span></label><select id="sst" required></select></div>
+          <div><label for="ss"><span data-en="Subject" data-am="ትምህርት ዓይነት">Subject</span></label><select id="ss" required></select></div>
+        </div>
         <div class="row">
           <div><label for="sty"><span data-en="Type" data-am="ዓይነት">Type</span></label><select id="sty"></select></div>
           <div><label for="syr"><span data-en="Year (optional)" data-am="ዓመት (አማራጭ)">Year (optional)</span></label><input id="syr" maxlength="20" placeholder="2016 E.C" data-en-placeholder="2016 E.C" data-am-placeholder="2016 ዓ.ም."></div>
@@ -376,12 +376,13 @@ button{min-height:42px;touch-action:manipulation;}
   <div id="notesTab" hidden>
     <div class="panel">
       <h2 data-en="Add a text note" data-am="የጽሑፍ ማስታወሻ ጨምር">Add a text note</h2>
-      <p class="hint" data-en="Create a text note for students. It will appear on the Short notes page." data-am="ለተማሪዎች የጽሑፍ ማስታወሻ ይፍጠሩ። በአጭር ማስታወሻ ገጽ ላይ ይታያል።">Create a text note for students. It will appear on the Short notes page.</p>
+      <p class="hint" data-en="Create a text note for students. Choose the grade and, for Grade 11, the stream and a subject available on that student page." data-am="ለተማሪዎች የጽሑፍ ማስታወሻ ይፍጠሩ። ክፍሉን፣ እና ለ11ኛ ክፍል የትምህርት መስኩንና በተማሪ ገጹ ላይ ያለውን የትምህርት ዓይነት ይምረጡ።">Create a text note for students. Choose the grade and, for Grade 11, the stream and a subject available on that student page.</p>
       <form id="noteForm">
         <label for="pnTitle"><span data-en="Title" data-am="ርዕስ">Title</span></label><input id="pnTitle" maxlength="150" required>
+        <label for="pnGrade"><span data-en="Grade" data-am="ክፍል">Grade</span></label><select id="pnGrade"></select>
         <div class="row">
-          <div><label for="pnSubject"><span data-en="Subject" data-am="ትምህርት ዓይነት">Subject</span></label><select id="pnSubject"></select></div>
-          <div><label for="pnGrade"><span data-en="Grade" data-am="ክፍል">Grade</span></label><select id="pnGrade"></select></div>
+          <div id="noteStreamField"><label for="pnStream"><span data-en="Grade 11 stream" data-am="የ11ኛ ክፍል የትምህርት ክፍል">Grade 11 stream</span></label><select id="pnStream" required></select></div>
+          <div><label for="pnSubject"><span data-en="Subject" data-am="ትምህርት ዓይነት">Subject</span></label><select id="pnSubject" required></select></div>
         </div>
         <label for="pnDesc"><span data-en="Description (optional)" data-am="መግለጫ (አማራጭ)">Description (optional)</span></label><textarea id="pnDesc" maxlength="500"></textarea>
         <label for="pnText"><span data-en="Note Content (Text)" data-am="የማስታወሻ ይዘት (ጽሑፍ)">Note Content (Text)</span></label><textarea id="pnText" rows="6" required placeholder="Type the short notes here..."></textarea>
@@ -568,6 +569,7 @@ button{min-height:42px;touch-action:manipulation;}
 <script src="/achievements-data.js"></script>
 <script src="/portal/js/data.js"></script>
 <script src="/admin-content.js?v=6"></script>
+<script src="/grade-subjects.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -998,6 +1000,8 @@ const ADMIN_SUBJECTS = ['Mathematics','Physics','Chemistry','Biology','English',
 const NEWS_TAGS = ['General','Exam date','Registration','Rules','Results','Study tip'];
 const SRC_TYPES = ['Past exam','Textbook','Practice','Video','Reference','Notes'];
 const STREAM_NAME = { natural: 'Natural Science', social: 'Social Science', both: 'Both streams' };
+const PAGE_SUBJECTS = window.ALETA_GRADE_SUBJECTS;
+const SOURCE_STREAM_OPTIONS = [['natural', 'Natural Science'], ['social', 'Social Science'], ['both', 'Both streams']];
 let editingNews = null, editingSrc = null, editingHasFile = false, portalReady = false;
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
@@ -1005,12 +1009,78 @@ function fillSel(id, list){
   const s = $(id); s.replaceChildren();
   list.forEach(v => { const o = document.createElement('option'); o.value = Array.isArray(v) ? v[0] : v; o.textContent = Array.isArray(v) ? v[1] : v; s.append(o); });
 }
+function pageSubject(grade, subject){
+  if (grade === '12') return subject;
+  return ({
+    Civics: 'Citizenship Education',
+    Citizenship: 'Citizenship Education',
+    'Civic Education': 'Citizenship Education',
+    IT: 'Information Technology (IT)',
+    ICT: 'Information Technology (IT)',
+    InformationTechnology: 'Information Technology (IT)',
+    'Information Technology': 'Information Technology (IT)'
+  })[subject] || subject;
+}
+function setSubjectOptions(id, grade, stream, selected){
+  const select = $(id);
+  const waitingForStream = grade === '11' && !stream;
+  const options = waitingForStream
+    ? [['', 'Choose a stream first']]
+    : [['All subjects', 'All subjects'], ...PAGE_SUBJECTS.forGrade(grade, stream)];
+  fillSel(id, options);
+  const value = pageSubject(grade, selected || '');
+  select.value = options.some(option => option[0] === value)
+    ? value
+    : waitingForStream ? '' : 'All subjects';
+  select.disabled = waitingForStream;
+}
+function updateSourceScope({grade = $('sg').value, stream, subject} = {}){
+  const previousSubject = subject === undefined ? $('ss').value : subject;
+  let selectedStream = stream === undefined ? $('sst').value : stream;
+  $('sg').value = grade;
+  const showStream = !['9', '10'].includes(grade);
+  const streamOptions = grade === '11'
+    ? [['', 'Choose a stream'], ...SOURCE_STREAM_OPTIONS]
+    : showStream ? SOURCE_STREAM_OPTIONS : [['both', 'Both streams']];
+  if (!showStream) selectedStream = 'both';
+  else if (!streamOptions.some(option => option[0] === selectedStream)) selectedStream = grade === '11' ? '' : 'both';
+  const normalizedSubject = pageSubject(grade, previousSubject);
+  if (grade === '11' && selectedStream === 'both' && normalizedSubject !== 'All subjects' &&
+      !PAGE_SUBJECTS.forGrade('11', 'both').includes(normalizedSubject)) {
+    if (PAGE_SUBJECTS.forGrade('11', 'natural').includes(normalizedSubject)) selectedStream = 'natural';
+    else if (PAGE_SUBJECTS.forGrade('11', 'social').includes(normalizedSubject)) selectedStream = 'social';
+  }
+  $('sourceStreamField').hidden = !showStream;
+  fillSel('sst', streamOptions);
+  $('sst').value = selectedStream;
+  setSubjectOptions('ss', grade, selectedStream, normalizedSubject);
+}
+function updateNoteScope({grade = $('pnGrade').value, stream, subject} = {}){
+  const selectedStream = stream === undefined ? $('pnStream').value : stream;
+  const selectedSubject = subject === undefined ? $('pnSubject').value : subject;
+  const showStream = grade === '11';
+  $('pnGrade').value = grade;
+  $('noteStreamField').hidden = !showStream;
+  fillSel('pnStream', showStream
+    ? [['', 'Choose a stream'], ['natural', 'Natural Science'], ['social', 'Social Science']]
+    : [['both', 'Both streams']]);
+  $('pnStream').value = showStream
+    ? (['natural', 'social'].includes(selectedStream) ? selectedStream : '')
+    : 'both';
+  setSubjectOptions('pnSubject', grade, $('pnStream').value, selectedSubject);
+}
 function initPortalForms(){
   if (portalReady) return; portalReady = true;
-  fillSel('ng', NEWS_TAGS); fillSel('ss', ['All subjects', ...ADMIN_SUBJECTS]); fillSel('sty', SRC_TYPES);
-  fillSel('sst', [['natural', 'Natural Science'], ['social', 'Social Science'], ['both', 'Both streams']]);
-  fillSel('pnSubject', ADMIN_SUBJECTS); fillSel('pnGrade', [['12', 'Grade 12 (Short notes page)'], ['11', 'Grade 11'], ['10', 'Grade 10'], ['9', 'Grade 9'], ['all', 'All grades']]);
-  $('sst').value = 'both'; $('nd').value = today(); $('sg').value = '12';
+  fillSel('ng', NEWS_TAGS); fillSel('sty', SRC_TYPES);
+  fillSel('pnGrade', [['12', 'Grade 12 (Short notes page)'], ['11', 'Grade 11'], ['10', 'Grade 10'], ['9', 'Grade 9'], ['all', 'All grades']]);
+  $('sg').value = '12'; $('pnGrade').value = '12';
+  updateSourceScope({ grade: '12', stream: 'both', subject: 'All subjects' });
+  updateNoteScope({ grade: '12', stream: 'both', subject: 'All subjects' });
+  $('sg').addEventListener('change', () => updateSourceScope({ stream: '', subject: 'All subjects' }));
+  $('sst').addEventListener('change', () => updateSourceScope({ stream: $('sst').value }));
+  $('pnGrade').addEventListener('change', () => updateNoteScope({ stream: '', subject: 'All subjects' }));
+  $('pnStream').addEventListener('change', () => updateNoteScope({ stream: $('pnStream').value }));
+  $('nd').value = today();
   $('sk').onchange = () => { $('fileRow').hidden = $('sk').value !== 'file'; $('linkRow').hidden = $('sk').value !== 'link'; };
 }
 
@@ -1102,15 +1172,18 @@ async function loadSources(){
 }
 function editSrc(r){
   editingSrc = r.id; editingHasFile = !!r.file_name;
-  $('stt').value = r.title; $('ss').value = r.subject; $('sst').value = r.stream; $('sty').value = r.type; $('syr').value = r.year || ''; $('sde').value = r.description || '';
-  $('sg').value = r.grade || '12';
+  $('stt').value = r.title; $('sg').value = r.grade || '12';
+  updateSourceScope({ grade: $('sg').value, stream: r.stream, subject: r.subject });
+  $('sty').value = r.type; $('syr').value = r.year || ''; $('sde').value = r.description || '';
   $('spub').checked = r.published; $('sk').value = r.file_name || !r.url ? 'file' : 'link'; $('sk').onchange(); $('su').value = r.url || ''; $('sf').value = '';
   $('fileHint').textContent = r.file_name ? `Current file: ${r.file_name}. Leave this empty to keep it, or choose a new PDF to replace it.` : '';
   setLocalized('srcFormTitle', 'Edit question source', 'የጥያቄ ምንጭ አስተካክል'); setLocalized('srcSave', 'Save changes', 'ለውጦቹን አስቀምጥ'); $('srcCancel').hidden = false;
   window.scrollTo({ top: 0, behavior: 'smooth' }); $('stt').focus();
 }
 function resetSrc(){
-  editingSrc = null; editingHasFile = false; $('srcForm').reset(); $('sst').value = 'both'; $('sg').value = '12'; $('spub').checked = true; $('sk').onchange(); $('fileHint').textContent = '';
+  editingSrc = null; editingHasFile = false; $('srcForm').reset(); $('sg').value = '12';
+  updateSourceScope({ grade: '12', stream: 'both', subject: 'All subjects' });
+  $('spub').checked = true; $('sk').onchange(); $('fileHint').textContent = '';
   setLocalized('srcFormTitle', 'Add a question source', 'የጥያቄ ምንጭ ጨምር'); setLocalized('srcSave', 'Add source', 'ምንጭ ጨምር'); $('srcCancel').hidden = true;
 }
 $('srcCancel').onclick = resetSrc;
@@ -1206,7 +1279,8 @@ async function loadNotes(){
     rows.forEach(r => {
       const row = el('div', 'item'), info = el('div'), h = el('h3', null, r.title);
       if (!r.published) h.append(el('span', 'badge', 'Hidden'));
-      info.append(h, el('div', 'meta', `${r.grade === 'all' ? 'All grades' : 'Grade ' + r.grade} · ${r.subject}`));
+      const stream = r.grade === '11' ? ` · ${STREAM_NAME[r.stream] || 'Both streams'}` : '';
+      info.append(h, el('div', 'meta', `${r.grade === 'all' ? 'All grades' : 'Grade ' + r.grade} · ${r.subject}${stream}`));
       if (r.note_text) {
         const snippet = el('p', null, r.note_text.substring(0, 100) + (r.note_text.length > 100 ? '...' : ''));
         snippet.style.cssText = 'margin:.4rem 0 0;font-size:.85rem;color:#64748b;white-space:pre-wrap;';
@@ -1238,13 +1312,16 @@ $('noteForm').onsubmit = async e => {
     title: $('pnTitle').value, 
     subject: $('pnSubject').value, 
     grade: $('pnGrade').value, 
+    stream: $('pnStream').value,
     description: $('pnDesc').value, 
     note_text: noteText,
     published: $('pnPub').checked 
   };
   try{
     await api('POST', '/api/admin/short-notes', body);
-    $('noteForm').reset(); $('pnPub').checked = true; show('Saved! Students can now read it under Short notes.', true); loadNotes();
+    $('noteForm').reset(); $('pnGrade').value = '12';
+    updateNoteScope({ grade: '12', stream: 'both', subject: 'All subjects' });
+    $('pnPub').checked = true; show('Saved! Students can now read it under Short notes.', true); loadNotes();
   }catch(err){ show(err.message, false); }
   btn.disabled = false;
 };
