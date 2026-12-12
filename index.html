@@ -1411,5 +1411,13 @@ function initSlider() {
 
 loadHeroSlider();
 </script>
+<script>
+/* Remember the grade chosen on the home page, so the study-timetable page never asks "Which grade are you in?" again. */
+document.querySelectorAll('a[href*="levels.html?grade="]').forEach(function(a){
+  a.addEventListener('click',function(){
+    try{localStorage.setItem('aleta-grade',new URL(a.href,location.href).searchParams.get('grade'))}catch(e){}
+  });
+});
+</script>
 </body>
 </html>
