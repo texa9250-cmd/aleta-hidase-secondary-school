@@ -14,7 +14,7 @@ const SECRET = process.env.JWT_SECRET || (
 );
 
 const CATEGORIES = ['Academic', 'Events', 'Sports', 'General'];
-const ROLES = ['admin', 'publisher', 'contributor'];
+const ROLES = ['admin', 'publisher', 'contributor', 'image-uploader'];
 const SUBJECTS = GRADE_SUBJECTS.ALL;
 const GRADES = ['9','10','11','12','all'];
 const NEWS_TAGS = ['General','Exam date','Registration','Rules','Results','Study tip'];
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('admin','publisher','contributor')),
+  role TEXT NOT NULL CHECK (role IN ('admin','publisher','contributor','image-uploader')),
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS announcements (
@@ -55,16 +55,15 @@ CREATE TABLE IF NOT EXISTS announcements (
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );`);
 
-/* Older databases only allow the roles admin and publisher. Rebuild the users table once so that
-   the 'contributor' role can be saved. Foreign keys are switched off while it is rebuilt so that no
-   linked rows (announcements, sources, notes) are touched. */
-(function allowContributorRole() {
+/* Rebuild older users tables to support every current role without touching linked rows. */
+(function allowImageUploaderRole() {
   const row = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get();
-  if (!row || /'contributor'/.test(row.sql)) return;
-  const check = /role\s+IN\s*\(\s*'admin'\s*,\s*'publisher'\s*\)/i;
+  if (!row || /'image-uploader'/.test(row.sql)) return;
+  const check = /role\s+IN\s*\([^)]*\)/i;
   const head = /CREATE\s+TABLE\s+["`]?users["`]?/i;
-  if (!check.test(row.sql) || !head.test(row.sql)) { console.warn('WARNING: could not update the users table for the contributor role.'); return; }
-  const newSql = row.sql.replace(head, 'CREATE TABLE users_new').replace(check, "role IN ('admin','publisher','contributor')");
+  if (!check.test(row.sql) || !head.test(row.sql)) { console.warn('WARNING: could not update the users table for the image-uploader role.'); return; }
+  const newSql = row.sql.replace(head, 'CREATE TABLE users_new')
+    .replace(check, "role IN ('admin','publisher','contributor','image-uploader')");
   db.exec('PRAGMA foreign_keys = OFF');
   try {
     db.exec('BEGIN');
@@ -73,7 +72,7 @@ CREATE TABLE IF NOT EXISTS announcements (
     db.exec('DROP TABLE users');
     db.exec('ALTER TABLE users_new RENAME TO users');
     db.exec('COMMIT');
-    console.log("✅ users table updated: the 'contributor' role is now available");
+    console.log("✅ users table updated: the 'image-uploader' role is now available");
   } catch (e) {
     try { db.exec('ROLLBACK'); } catch {}
     console.error('ERROR: users table update failed:', e.message);
@@ -165,6 +164,11 @@ function loginLimited(ip) {
 }
 
 const CONTRIBUTOR_PATHS = /^\/api\/(me(\/|$)|admin\/short-notes|portal\/admin\/resources)/;
+const IMAGE_UPLOADER_PATHS = new Set([
+  'GET /api/me',
+  'PATCH /api/me/password',
+  'POST /api/admin/content-assets'
+]);
 
 function auth(req, res, next) {
   const m = /^Bearer (.+)$/.exec(req.get('Authorization') || '');
@@ -173,8 +177,12 @@ function auth(req, res, next) {
     const { id } = jwt.verify(m[1], SECRET);
     const user = db.prepare('SELECT id, username, full_name, role FROM users WHERE id = ?').get(id);
     if (!user) return res.status(401).json({ error: 'Account no longer exists.' });
+    const requestPath = req.originalUrl.split('?')[0];
+    if (user.role === 'image-uploader' && !IMAGE_UPLOADER_PATHS.has(`${req.method} ${requestPath}`)) {
+      return res.status(403).json({ error: 'This account can only upload images to page destinations.' });
+    }
     // Contributors may only use their own account, question sources and short notes.
-    if (user.role === 'contributor' && !CONTRIBUTOR_PATHS.test(req.originalUrl.split('?')[0])) {
+    if (user.role === 'contributor' && !CONTRIBUTOR_PATHS.test(requestPath)) {
       return res.status(403).json({ error: 'This account can only add question sources and short notes.' });
     }
     req.user = user;
@@ -768,6 +776,9 @@ app.post('/api/admin/content-assets', auth, express.raw({ type: Object.keys(CONT
   const spec = CONTENT_UPLOAD_TYPES[mime], buffer = req.body;
 
   console.log('[content-assets upload] INCOMING', { type, key, mime, bytes: buffer?.length });
+
+  if (req.user.role === 'image-uploader' && !mime.startsWith('image/'))
+    return res.status(400).json({ error: 'This account can upload images only.' });
 
   if (!validContentTarget(type, key)) {
     console.error(`❌ UPLOAD REJECTED: Type = "${type}", Key = "${key}"`);

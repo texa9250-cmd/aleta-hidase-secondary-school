@@ -45,7 +45,7 @@
     ]
   };
 
-  let initialized = false, adminPageContentInitialized = false, facilityRows = [], mediaSearchTimer = 0, editingHomeEventId = null;
+  let initialized = false, adminPageContentInitialized = false, imageUploaderMode = false, facilityRows = [], mediaSearchTimer = 0, editingHomeEventId = null;
 
   const typeName = () => $('uploadType').value;
   const isNewAchievement = () => typeName() === 'achievement-photo' && $('achievementMode').value === 'new';
@@ -93,6 +93,14 @@
     target.hidden = isAch || isAchievementCover || isAboutPage;
     $('uploadTargetField').hidden = isAch || isAchievementCover || isAboutPage;
     $('pageUploadCaptionRow').hidden = kind !== 'facility-photo';
+    if (imageUploaderMode) {
+      const newAchievementOption = $('achievementMode').querySelector('option[value="new"]');
+      if (newAchievementOption) newAchievementOption.remove();
+      $('achievementMode').value = 'existing';
+      $('achievementMode').disabled = true;
+      $('achievementRecordsPanel').hidden = true;
+      $('imageLibraryPanel').hidden = true;
+    }
 
     updateAchievementEntryFields();
     $('pageUploadFile').accept = 'image/jpeg,image/png,image/webp';
@@ -722,21 +730,25 @@
           }
           info.append(preview);
         }
-        const remove = document.createElement('button');
-        remove.type = 'button'; remove.className = 'danger'; remove.textContent = file.legacyFacilityPhoto ? 'Delete' : 'Remove here';
-        remove.onclick = async () => {
-          if (!confirm(file.legacyFacilityPhoto
-            ? `Delete "${label.textContent}" from this facility?`
-            : `Remove "${label.textContent}" from this destination? The image will remain in the library.`)) return;
-          try {
-            const endpoint = file.legacyFacilityPhoto ? `/api/campus/admin/photos/${file.id}` : `/api/admin/content-assets/${file.id}`;
-            await request(endpoint, { method: 'DELETE' });
-            say(file.legacyFacilityPhoto ? 'File deleted.' : 'Image removed from this destination.', true);
-            loadFiles();
-            loadMediaLibrary();
-          } catch (error) { say(error.message, false); }
-        };
-        row.append(info, remove); list.append(row);
+        row.append(info);
+        if (!imageUploaderMode) {
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.className = 'danger'; remove.textContent = file.legacyFacilityPhoto ? 'Delete' : 'Remove here';
+          remove.onclick = async () => {
+            if (!confirm(file.legacyFacilityPhoto
+              ? `Delete "${label.textContent}" from this facility?`
+              : `Remove "${label.textContent}" from this destination? The image will remain in the library.`)) return;
+            try {
+              const endpoint = file.legacyFacilityPhoto ? `/api/campus/admin/photos/${file.id}` : `/api/admin/content-assets/${file.id}`;
+              await request(endpoint, { method: 'DELETE' });
+              say(file.legacyFacilityPhoto ? 'File deleted.' : 'Image removed from this destination.', true);
+              loadFiles();
+              loadMediaLibrary();
+            } catch (error) { say(error.message, false); }
+          };
+          row.append(remove);
+        }
+        list.append(row);
       });
     } catch (error) {
       console.error('[loadFiles] ERROR:', error);
@@ -748,6 +760,7 @@
   async function loadMediaLibrary() {
     const grid = $('mediaLibraryGrid');
     grid.replaceChildren();
+    if (imageUploaderMode) return;
     try {
       const query = $('mediaSearch').value.trim();
       const rows = await request(`/api/admin/media?q=${encodeURIComponent(query)}`);
@@ -788,7 +801,7 @@
           try {
             await request(`/api/admin/media/${media.id}`, { method: 'DELETE' });
             say('Image deleted from the library.', true);
-            await loadMediaLibrary();
+            if (!imageUploaderMode) await loadMediaLibrary();
             await loadFiles();
           } catch (error) {
             say(error.message, false);
@@ -817,7 +830,7 @@
       say(`Image assigned to ${targetLabel()}.`, true);
       if (typeName() === 'achievement-photo') { await loadAchievementEntries(); await loadAchievementCards(); }
       await loadFiles();
-      await loadMediaLibrary();
+      if (!imageUploaderMode) await loadMediaLibrary();
     } catch (error) {
       say(error.message, false);
     } finally {
@@ -873,7 +886,7 @@
       $('mediaTitle').value = '';
       say(`UPLOAD CONFIRMED — File: ${file.name} (${sizeLabel}, ${mime}). Destination: ${uploadedTo}. Assignment: ${kind} / ${savedKey}. Server saved: ${responseData.file_name || file.name}.`, true);
       await loadFiles();
-      await loadMediaLibrary();
+      if (!imageUploaderMode) await loadMediaLibrary();
       if (kind === 'achievement-photo') { await loadAchievementEntries(); await loadAchievementCards(); }
 
       if (kind === 'facility-photo') {
@@ -893,7 +906,8 @@
     } finally { if (button) button.disabled = false; }
   }
 
-  window.initPageUploads = function (adminEnabled = false) {
+  window.initPageUploads = function (adminEnabled = false, imageOnly = false) {
+    imageUploaderMode = imageOnly;
     if (initialized) {
       if (adminEnabled) initializeAdminPageContent();
       return;
@@ -924,7 +938,7 @@
       clearTimeout(mediaSearchTimer);
       mediaSearchTimer = setTimeout(() => loadMediaLibrary(), 250);
     });
-    loadMediaLibrary();
+    if (!imageUploaderMode) loadMediaLibrary();
     loadFacilities().then(fillTargets).catch(error => say(error.message, false));
     if (adminEnabled) initializeAdminPageContent();
   };
