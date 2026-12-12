@@ -180,7 +180,7 @@ button{min-height:42px;touch-action:manipulation;}
     <button class="ghost" data-tab="sources" type="button" data-en="Question sources" data-am="የጥያቄ ምንጮች">Question sources</button>
     <button class="ghost" data-tab="uploads" type="button" data-en="Page uploads" data-am="የገጽ ፋይሎች">Page uploads</button>
     <button class="ghost" data-tab="notes" type="button" data-en="Short notes" data-am="አጭር ማስታወሻ">Short notes</button>
-    <button class="ghost" data-tab="pageContent" type="button" id="pageContentTabBtn" data-en="Page content" data-am="የገጽ ይዘት">Page content</button>
+    <button class="ghost" data-tab="events" type="button" id="eventsTabBtn" data-en="Event cards" data-am="የክንውን ካርዶች">Event cards</button>
     <button class="ghost" data-tab="stories" type="button" id="storiesTabBtn" data-en="Student stories" data-am="የተማሪዎች ታሪኮች">Student stories</button>
     <button class="ghost" data-tab="funding" type="button" id="fundingTabBtn" data-en="School funding" data-am="የትምህርት ቤት ድጋፍ">School funding</button>
     <button class="ghost" data-tab="staff" type="button" data-en="Staff accounts" data-am="የሰራተኛ መለያዎች">Staff accounts</button>
@@ -394,11 +394,11 @@ button{min-height:42px;touch-action:manipulation;}
     <div class="panel"><h2 data-en="Saved short notes" data-am="የተቀመጡ አጭር ማስታወሻዎች">Saved short notes</h2><div id="pnList"></div></div>
   </div>
 
-  <!-- PAGE CONTENT TAB -->
-  <div id="pageContentTab" hidden>
+  <!-- EVENT CARDS TAB -->
+  <div id="eventsTab" hidden>
     <div class="panel">
       <h2 id="eventFormTitle" data-en="Create a home page event card" data-am="በመነሻ ገጽ ላይ የክንውን ካርድ ፍጠር">Create a home page event card</h2>
-      <p class="hint" data-en="Events you create here appear in Upcoming events on the home page. To add an image or PDF, select that event in Page uploads after saving it." data-am="እዚህ የሚፈጥሯቸው ክንውኖች በመነሻ ገጽ ላይ ይታያሉ። ምስል ወይም PDF ለማከል ካስቀመጡ በኋላ በገጽ ፋይሎች ውስጥ ክንውኑን ይምረጡ።">Events you create here appear in Upcoming events on the home page. To add an image or PDF, select that event in Page uploads after saving it.</p>
+      <p class="hint" data-en="Events you create here appear in Upcoming events on the home page. An admin can attach an image or PDF from Page uploads after saving the event." data-am="እዚህ የሚፈጥሯቸው ክንውኖች በመነሻ ገጽ ላይ ይታያሉ። ክንውኑን ካስቀመጠ በኋላ አስተዳዳሪ ምስል ወይም PDF ማያያዝ ይችላል።">Events you create here appear in Upcoming events on the home page. An admin can attach an image or PDF from Page uploads after saving the event.</p>
       <form id="homeEventForm">
         <label for="homeEventTitle"><span data-en="Event title" data-am="የክንውን ርዕስ">Event title</span></label><input id="homeEventTitle" maxlength="120" required>
         <div class="row">
@@ -465,7 +465,7 @@ button{min-height:42px;touch-action:manipulation;}
         <div class="row">
           <div><label for="up"><span data-en="Temporary password (10+ characters)" data-am="ጊዜያዊ የይለፍ ቃል (10+ ቁምፊዎች)">Temporary password (10+ characters)</span></label><input id="up" type="text" minlength="10" required autocomplete="off"></div>
           <div><label for="ur"><span data-en="Role" data-am="ሚና">Role</span></label>
-            <select id="ur"><option value="publisher" data-en="Publisher (posts and edits own announcements)" data-am="አሳታሚ (የራሱን ማስታወቂያዎች ያትማልና ያስተካክላል)">Publisher (posts and edits own announcements)</option><option value="contributor" data-en="Contributor (adds question sources and short notes only)" data-am="አስተባባሪ (የጥያቄ ምንጮችንና አጭር ማስታወሻዎችን ብቻ ይጨምራል)">Contributor (adds question sources and short notes only)</option><option value="image-uploader" data-en="Image uploader (uploads images to pages only)" data-am="የምስል ጫኝ (ምስሎችን ወደ ገጾች ብቻ ይጭናል)">Image uploader (uploads images to pages only)</option><option value="funding-manager" data-en="Funding manager (manages school funding only)" data-am="የድጋፍ አስተዳዳሪ (የትምህርት ቤቱን ድጋፍ ብቻ ያስተዳድራል)">Funding manager (manages school funding only)</option><option value="admin" data-en="Admin (everything)" data-am="አስተዳዳሪ (ሁሉም ፈቃዶች)">Admin (everything)</option></select></div>
+            <select id="ur"><option value="publisher" data-en="Publisher (announcements, exam news and event cards)" data-am="አሳታሚ (ማስታወቂያዎች፣ የፈተና ዜናና የክንውን ካርዶች)">Publisher (announcements, exam news and event cards)</option><option value="contributor" data-en="Contributor (adds question sources and short notes only)" data-am="አስተባባሪ (የጥያቄ ምንጮችንና አጭር ማስታወሻዎችን ብቻ ይጨምራል)">Contributor (adds question sources and short notes only)</option><option value="image-uploader" data-en="Image uploader (uploads images to pages only)" data-am="የምስል ጫኝ (ምስሎችን ወደ ገጾች ብቻ ይጭናል)">Image uploader (uploads images to pages only)</option><option value="funding-manager" data-en="Funding manager (manages school funding only)" data-am="የድጋፍ አስተዳዳሪ (የትምህርት ቤቱን ድጋፍ ብቻ ያስተዳድራል)">Funding manager (manages school funding only)</option><option value="admin" data-en="Admin (everything)" data-am="አስተዳዳሪ (ሁሉም ፈቃዶች)">Admin (everything)</option></select></div>
         </div>
         <div class="actions"><button class="primary" type="submit" data-en="Create account" data-am="መለያ ፍጠር">Create account</button></div>
       </form>
@@ -672,7 +672,7 @@ function start(user){
   $('who').textContent = `${user.full_name} · ${roleNames[user.role] || 'Publisher'}`;
   $('tabs').hidden = false;
   document.querySelector('#tabs [data-tab="staff"]').hidden = user.role !== 'admin';
-  $('pageContentTabBtn').hidden = user.role !== 'admin';
+  $('eventsTabBtn').hidden = !['admin', 'publisher'].includes(user.role);
   $('fundingTabBtn').hidden = user.role !== 'admin';
   if (user.role === 'image-uploader') {
     document.querySelectorAll('#tabs [data-tab]').forEach(button => { button.hidden = button.dataset.tab !== 'uploads'; });
@@ -688,6 +688,14 @@ function start(user){
   }
   if (!$('announcementEthYear').dataset.initialized) { initAnnouncementEthDate(); $('announcementEthYear').dataset.initialized = '1'; }
   initPortalForms();
+  if (user.role === 'publisher') {
+    document.querySelectorAll('#tabs [data-tab]').forEach(button => {
+      button.hidden = !['posts', 'news', 'events'].includes(button.dataset.tab);
+    });
+    window.initHomeEvents(false);
+    showTab('posts'); loadPosts(); loadNews();
+    return;
+  }
   if (user.role === 'contributor') {
     // Contributors only see Question sources and Short notes
     document.querySelectorAll('#tabs [data-tab]').forEach(b => { b.hidden = !['sources', 'notes'].includes(b.dataset.tab); });
@@ -916,7 +924,7 @@ function loadFundingAll(){
 
 /* ----- Tabs ----- */
 function showTab(name){
-  ['posts', 'news', 'sources', 'uploads', 'notes', 'pageContent', 'stories', 'funding', 'staff'].forEach(n => $(n + 'Tab').hidden = name !== n);
+  ['posts', 'news', 'sources', 'uploads', 'notes', 'events', 'stories', 'funding', 'staff'].forEach(n => $(n + 'Tab').hidden = name !== n);
   document.querySelectorAll('#tabs button').forEach(b => b.className = b.dataset.tab === name ? 'primary' : 'ghost');
 }
 $('tabs').onclick = e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); };

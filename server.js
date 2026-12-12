@@ -184,6 +184,17 @@ const FUNDING_MANAGER_PATHS = new Set([
   'POST /api/admin/funding/updates'
 ]);
 const FUNDING_MANAGER_ITEM_PATHS = /^(PUT|DELETE) \/api\/admin\/funding\/(projects|accounts)\/[^/]+$|^DELETE \/api\/admin\/funding\/(donations|updates)\/[^/]+$/;
+const PUBLISHER_PATHS = new Set([
+  'GET /api/me',
+  'PATCH /api/me/password',
+  'GET /api/admin/announcements',
+  'POST /api/admin/announcements',
+  'GET /api/portal/admin/news',
+  'POST /api/portal/admin/news',
+  'GET /api/admin/home-events',
+  'POST /api/admin/home-events'
+]);
+const PUBLISHER_ITEM_PATHS = /^(PUT|DELETE) \/api\/admin\/announcements\/[^/]+$|^(PUT|DELETE) \/api\/portal\/admin\/news\/[^/]+$/;
 
 function auth(req, res, next) {
   const m = /^Bearer (.+)$/.exec(req.get('Authorization') || '');
@@ -200,6 +211,11 @@ function auth(req, res, next) {
         !FUNDING_MANAGER_PATHS.has(`${req.method} ${requestPath}`) &&
         !FUNDING_MANAGER_ITEM_PATHS.test(`${req.method} ${requestPath}`)) {
       return res.status(403).json({ error: 'This account can only manage school funding.' });
+    }
+    if (user.role === 'publisher' &&
+        !PUBLISHER_PATHS.has(`${req.method} ${requestPath}`) &&
+        !PUBLISHER_ITEM_PATHS.test(`${req.method} ${requestPath}`)) {
+      return res.status(403).json({ error: 'This account can only manage announcements, exam news and event cards.' });
     }
     // Contributors may only use their own account, question sources and short notes.
     if (user.role === 'contributor' && !CONTRIBUTOR_PATHS.test(requestPath)) {
@@ -517,10 +533,10 @@ app.get('/api/home-events', (req, res) => {
     "SELECT id,title,event_date,description,location FROM home_events WHERE event_date >= date('now') ORDER BY event_date,id"
   ).all());
 });
-app.get('/api/admin/home-events', auth, adminOnly, (req, res) => {
+app.get('/api/admin/home-events', auth, (req, res) => {
   res.json(db.prepare('SELECT id,title,event_date,description,location FROM home_events ORDER BY event_date,id').all());
 });
-app.post('/api/admin/home-events', auth, adminOnly, (req, res) => {
+app.post('/api/admin/home-events', auth, (req, res) => {
   const title = String(req.body.title ?? '').trim();
   const eventDate = String(req.body.event_date ?? '');
   const description = String(req.body.description ?? '').trim();

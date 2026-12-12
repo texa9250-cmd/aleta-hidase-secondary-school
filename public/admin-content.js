@@ -45,7 +45,7 @@
     ]
   };
 
-  let initialized = false, adminPageContentInitialized = false, imageUploaderMode = false, facilityRows = [], mediaSearchTimer = 0, editingHomeEventId = null;
+  let initialized = false, adminPageContentInitialized = false, homeEventManagementInitialized = false, homeEventAdminEnabled = false, imageUploaderMode = false, facilityRows = [], mediaSearchTimer = 0, editingHomeEventId = null;
 
   const typeName = () => $('uploadType').value;
   const isNewAchievement = () => typeName() === 'achievement-photo' && $('achievementMode').value === 'new';
@@ -524,50 +524,57 @@
       meta.className = 'meta';
       meta.textContent = [homeEventEthLabelFromIso(event.event_date), event.location, event.description].filter(Boolean).join(' · ');
       info.append(meta);
-      const actions = document.createElement('div');
-      actions.className = 'actions';
-      const edit = document.createElement('button');
-      edit.type = 'button';
-      edit.className = 'ghost';
-      edit.textContent = 'Edit';
-      edit.onclick = () => {
-        editingHomeEventId = event.id;
-        $('homeEventTitle').value = event.title;
-        setHomeEventEthDate(event.event_date);
-        $('homeEventLocation').value = event.location;
-        $('homeEventDescription').value = event.description;
-        $('homeEventSave').textContent = 'Save changes';
-        $('homeEventSave').dataset.en = 'Save changes';
-        $('homeEventSave').dataset.am = 'ለውጦቹን አስቀምጥ';
-        $('homeEventCancel').hidden = false;
-        $('eventFormTitle').textContent = 'Edit home page event card';
-        $('eventFormTitle').dataset.en = 'Edit home page event card';
-        $('eventFormTitle').dataset.am = 'የመነሻ ገጽ የክንውን ካርድ አስተካክል';
-        $('homeEventTitle').focus();
-      };
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'danger';
-      remove.textContent = 'Delete';
-      remove.onclick = async () => {
-        if (!confirm(`Delete "${event.title}" and its attached image or PDF?`)) return;
-        try {
-          await request(`/api/admin/home-events/${encodeURIComponent(event.id)}`, { method: 'DELETE' });
-          await loadHomeEvents();
-          $('homeEventMsg').textContent = 'Event card deleted.';
-          $('homeEventMsg').className = 'msg good';
-        } catch (error) {
-          $('homeEventMsg').textContent = error.message;
-          $('homeEventMsg').className = 'msg err';
-        }
-      };
-      actions.append(edit, remove);
-      row.append(info, actions);
+      if (homeEventAdminEnabled) {
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'ghost';
+        edit.textContent = 'Edit';
+        edit.onclick = () => {
+          editingHomeEventId = event.id;
+          $('homeEventTitle').value = event.title;
+          setHomeEventEthDate(event.event_date);
+          $('homeEventLocation').value = event.location;
+          $('homeEventDescription').value = event.description;
+          $('homeEventSave').textContent = 'Save changes';
+          $('homeEventSave').dataset.en = 'Save changes';
+          $('homeEventSave').dataset.am = 'ለውጦቹን አስቀምጥ';
+          $('homeEventCancel').hidden = false;
+          $('eventFormTitle').textContent = 'Edit home page event card';
+          $('eventFormTitle').dataset.en = 'Edit home page event card';
+          $('eventFormTitle').dataset.am = 'የመነሻ ገጽ የክንውን ካርድ አስተካክል';
+          $('homeEventTitle').focus();
+        };
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'danger';
+        remove.textContent = 'Delete';
+        remove.onclick = async () => {
+          if (!confirm(`Delete "${event.title}" and its attached image or PDF?`)) return;
+          try {
+            await request(`/api/admin/home-events/${encodeURIComponent(event.id)}`, { method: 'DELETE' });
+            await loadHomeEvents();
+            $('homeEventMsg').textContent = 'Event card deleted.';
+            $('homeEventMsg').className = 'msg good';
+          } catch (error) {
+            $('homeEventMsg').textContent = error.message;
+            $('homeEventMsg').className = 'msg err';
+          }
+        };
+        actions.append(edit, remove);
+        row.append(info, actions);
+      } else {
+        row.append(info);
+      }
       list.append(row);
     });
   }
 
-  function initPageContent() {
+  function initializeHomeEventManagement(adminEnabled) {
+    homeEventAdminEnabled = adminEnabled;
+    if (homeEventManagementInitialized) return;
+    homeEventManagementInitialized = true;
     initHomeEventEthDateControls();
     $('homeEventForm').addEventListener('submit', async event => {
       event.preventDefault();
@@ -605,12 +612,20 @@
     if (adminPageContentInitialized) return;
     adminPageContentInitialized = true;
     initializeAchievementManagement();
-    initPageContent();
+    initializeHomeEventManagement(true);
     loadHomeEvents().catch(error => {
       $('homeEventMsg').textContent = error.message;
       $('homeEventMsg').className = 'msg err';
     });
   }
+
+  window.initHomeEvents = function (adminEnabled = false) {
+    initializeHomeEventManagement(adminEnabled);
+    loadHomeEvents().catch(error => {
+      $('homeEventMsg').textContent = error.message;
+      $('homeEventMsg').className = 'msg err';
+    });
+  };
 
   async function loadFiles() {
     const list = $('pageUploadList'), kind = typeName();
