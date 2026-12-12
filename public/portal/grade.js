@@ -37,7 +37,7 @@
 
   const params = new URLSearchParams(location.search);
   const GRADE = ['9', '10', '11'].includes(params.get('grade')) ? params.get('grade') : null;
-  if (!GRADE) { location.replace('/levels.html'); return; }
+  if (!GRADE) { location.replace('/index.html'); return; }
 
   const LEVELS = {
     foundation: {name: 'Foundation', am: 'መሠረት', msg: 'Build strong basics first: read the short notes, then try the easier practice.', msgAm: 'መጀመሪያ ጠንካራ መሠረት ይገንቡ፦ አጭር ማስታወሻዎቹን ያንብቡ፣ ከዚያ ቀላል ልምምዶችን ይሞክሩ።'},
@@ -46,23 +46,43 @@
   };
   const LEVEL = LEVELS[params.get('level')] ? params.get('level') : null;
 
+  /* Grade 11 has two streams: natural (Natural Science) and social (Social Science).
+     The stream comes from the link, or from the one the student chose earlier on this device. */
+  const STREAM_NAME = {natural: ['Natural Science', 'የተፈጥሮ ሳይንስ'], social: ['Social Science', 'የማኅበራዊ ሳይንስ']};
   let STREAM = null;
-  if (GRADE === '11') STREAM = params.get('stream') === 'social' ? 'social' : 'natural';
+  if (GRADE === '11') {
+    const norm = v => ({nat: 'natural', soc: 'social'}[v] || v);
+    const fromLink = norm(params.get('stream'));
+    let saved = null;
+    try { saved = norm(localStorage.getItem('aleta-stream')); } catch (e) {}
+    STREAM = STREAM_NAME[fromLink] ? fromLink : (STREAM_NAME[saved] ? saved : 'natural');
+    if (STREAM_NAME[fromLink]) { try { localStorage.setItem('aleta-stream', STREAM); } catch (e) {} }
+  }
 
-  const COMMON = ['Mathematics', 'English', 'Physics', 'Chemistry', 'Biology', 'Geography', 'History', 'Civics', 'Economics'];
-  const NAT = ['Mathematics', 'English', 'Physics', 'Chemistry', 'Biology', 'Civics', 'Information Technology', 'Aptitude'];
-  const SOC = ['Mathematics', 'English', 'Geography', 'History', 'Economics', 'Civics', 'Information Technology', 'Aptitude'];
+  /* Subjects: Grade 9 and 10 have 10 subjects; Grade 11 shows only the subjects of the chosen stream. */
+  const COMMON = ['Mathematics', 'English', 'Geography', 'History', 'Economics', 'Citizenship Education', 'Information Technology (IT)', 'Physics', 'Chemistry', 'Biology'];
+  const NAT = ['Mathematics', 'English', 'Physics', 'Chemistry', 'Biology', 'Agriculture', 'Information Technology (IT)'];
+  const SOC = ['Mathematics', 'English', 'Geography', 'History', 'Economics', 'Citizenship Education', 'Information Technology (IT)'];
   const SUBJ = {'9': COMMON, '10': COMMON, '11': STREAM === 'social' ? SOC : NAT};
   const subjects = SUBJ[GRADE];
-  const AM = typeof SUBJECT_AM !== 'undefined' ? SUBJECT_AM : {};
+  const inGrade = s => subjects.includes(s) || s === 'All subjects';
+  /* Older notes or uploads may use other names for the same subject. */
+  const ALIAS = {'Civics': 'Citizenship Education', 'Citizenship': 'Citizenship Education', 'Civic Education': 'Citizenship Education',
+    'ICT': 'Information Technology (IT)', 'IT': 'Information Technology (IT)', 'Information Technology': 'Information Technology (IT)'};
+  const canon = s => ALIAS[s] || s;
+  const AM0 = typeof SUBJECT_AM !== 'undefined' ? SUBJECT_AM : {};
+  const AM = Object.assign({
+    'Citizenship Education': AM0['Civics'] || '\u1225\u1295\u12d8\u12dc',
+    'Information Technology (IT)': AM0['ICT'] || AM0['Information Technology'] || '\u1218\u1228\u1303 \u1274\u12ad\u1296\u120e\u1302 (IT)',
+    'Agriculture': '\u130d\u1265\u122d\u1293'}, AM0);
   const qs = '?grade=' + GRADE + (LEVEL ? '&level=' + LEVEL : '') + (STREAM ? '&stream=' + STREAM : '');
 
   /* ---------- header & footer ---------- */
-  const NAV = [['#subjects', 'Subjects'], ['#topics', 'Concept map'], ['#sources', 'Question sources'], ['#notes', 'Short notes'], ['visualizer.html' + qs, 'Visual lab'], ['/levels.html?grade=' + GRADE, 'Change grade']];
+  const NAV = [['#subjects', 'Subjects'], ['#topics', 'Concept map'], ['#sources', 'Question sources'], ['#notes', 'Short notes'], ['visualizer.html' + qs, 'Visual lab'], ['/index.html', 'Change grade']];
   const NAVAM = ['ትምህርት ዓይነቶች', 'የፅንሰ-ሃሳብ ካርታ', 'የጥያቄ ምንጮች', 'አጭር ማስታወሻዎች', 'የእይታ ላብ', 'ክፍል ቀይር'];
   $('#site-header').innerHTML = `
     <header class="top"><div class="wrap bar">
-      <a class="brand" href="grade.html${qs}">አለታ ህዳሴ <span>Grade ${GRADE}</span></a>
+      <a class="brand" href="grade.html${qs}">አለታ ህዳሴ <span>Grade ${GRADE}${STREAM ? ' \u00b7 ' + STREAM_NAME[STREAM][0] : ''}</span></a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav" data-en="Menu" data-am="ማውጫ">Menu</button>
       <nav id="nav" aria-label="Main">
         ${NAV.map((n, i) => `<a href="${n[0]}">${bi(n[1], NAVAM[i])}</a>`).join('')}
@@ -72,7 +92,8 @@
   const btn = $('.menu-btn'), nav = $('#nav');
   btn.addEventListener('click', () => btn.setAttribute('aria-expanded', nav.classList.toggle('open')));
 
-  $('#gh').innerHTML = `<span data-en="Grade ${GRADE} study space" data-am="${GRADE}ኛ ክፍል የጥናት ቦታ">Grade ${GRADE} study space</span>`;
+  $('#gh').innerHTML = bi('Grade ' + GRADE + ' study space' + (STREAM ? ' \u00b7 ' + STREAM_NAME[STREAM][0] : ''),
+    GRADE + 'ኛ ክፍል የጥናት ቦታ' + (STREAM ? ' \u00b7 ' + STREAM_NAME[STREAM][1] : ''));
   $('#labdoor').href = 'visualizer.html' + qs;
   if (LEVEL) {
     $('#lvl').hidden = false;
@@ -82,8 +103,8 @@
   let switchHtml = ['9', '10', '11'].map(g =>
     `<a href="grade.html?grade=${g}${LEVEL ? '&level=' + LEVEL : ''}${params.get('subject') ? '&subject=' + enc(params.get('subject')) : ''}" ${g === GRADE ? 'aria-current="page"' : ''}>${bi('Grade ' + g, g + 'ኛ ክፍል')}</a>`).join('');
   if (GRADE === '11') {
-    switchHtml += `<a href="grade.html?grade=11&stream=natural${LEVEL ? '&level=' + LEVEL : ''}" ${STREAM === 'natural' ? 'aria-current="page"' : ''}>${bi('Natural', 'ተፈጥሮ')}</a>`;
-    switchHtml += `<a href="grade.html?grade=11&stream=social${LEVEL ? '&level=' + LEVEL : ''}" ${STREAM === 'social' ? 'aria-current="page"' : ''}>${bi('Social', 'ማህበራዊ')}</a>`;
+    switchHtml += `<a href="grade.html?grade=11&stream=natural${LEVEL ? '&level=' + LEVEL : ''}" ${STREAM === 'natural' ? 'aria-current="page"' : ''}>${bi('Natural Science', 'የተፈጥሮ ሳይንስ')}</a>`;
+    switchHtml += `<a href="grade.html?grade=11&stream=social${LEVEL ? '&level=' + LEVEL : ''}" ${STREAM === 'social' ? 'aria-current="page"' : ''}>${bi('Social Science', 'የማኅበራዊ ሳይንስ')}</a>`;
   }
   switchHtml += `<a href="/levels.html?grade=${GRADE}" data-en="Change level" data-am="ደረጃ ቀይር">Change level</a>`;
   $('#gswitch').innerHTML = switchHtml;
@@ -98,9 +119,9 @@
   }
   const notes = (typeof NOTES !== 'undefined' ? NOTES : []).map(n => {
     const [a, b] = gradeRange(n);
-    return {subject: n.subject, points: n.points || [], pointsAm: n.pointsAm || n.amPoints || [], title: n.title.replace(TAG, ''),
+    return {subject: canon(n.subject), points: n.points || [], pointsAm: n.pointsAm || n.amPoints || [], title: n.title.replace(TAG, ''),
       titleAm: (n.titleAm || n.amTitle || '').replace(TAG, ''), a, b};
-  }).filter(n => +GRADE >= n.a && +GRADE <= n.b);
+  }).filter(n => +GRADE >= n.a && +GRADE <= n.b && inGrade(n.subject));
 
   /* ---------- question sources ---------- */
   async function getJSON(url) {
@@ -126,9 +147,9 @@
       <h3>${biField(n, 'title')}</h3><ul>${n.points.map((p, i) => `<li>${bi(p, (n.pointsAm || [])[i] || p)}</li>`).join('')}</ul></article>`;
 
   /* ---------- TOPICS: concept progressions ---------- */
-  const SOCIAL_SET = new Set(['Geography', 'History', 'Economics', 'Civics', 'Social Studies', 'Citizenship']);
+  const SOCIAL_SET = new Set(['Geography', 'History', 'Economics', 'Civics', 'Social Studies', 'Citizenship', 'Citizenship Education']);
   const streamFor = s => SOCIAL_SET.has(s) ? 'social' : 'natural';
-  const TOPIC_LIST = (typeof TOPICS !== 'undefined' && Array.isArray(TOPICS)) ? TOPICS : [];  // works whether data.js uses var or const
+  const TOPIC_LIST = (typeof TOPICS !== 'undefined' && Array.isArray(TOPICS)) ? TOPICS.map(c => Object.assign({}, c, {subject: canon(c.subject)})) : [];  // works whether data.js uses var or const
 
   function ensureConceptStyles() {
     if (document.getElementById('concept-styles')) return;
@@ -221,7 +242,7 @@
 
     if (topicsHost) {
       const cps = TOPIC_LIST.filter(c => {
-        if (!okS(c.subject)) return false;
+        if (!okS(c.subject) || !inGrade(c.subject)) return false;
         if (!c.progression || !c.progression.length) return false;
         if (t) {
           const hay = (c.topic + ' ' + (c.topicAm || '') + ' ' + (c.keywords || []).join(' ') + ' ' +
@@ -261,7 +282,10 @@
 
   draw(); drawSubjects();
   getJSON('/api/grade/resources?grade=' + GRADE).then(rows => {
-    if (rows) { sources = rows.filter(r => r.type !== 'Notes'); notePdfs = rows.filter(r => r.type === 'Notes'); } else serverOk = false;
+    if (Array.isArray(rows)) {
+      const rs = rows.map(r => Object.assign({}, r, {subject: canon(r.subject)})).filter(r => inGrade(r.subject));
+      sources = rs.filter(r => r.type !== 'Notes'); notePdfs = rs.filter(r => r.type === 'Notes');
+    } else serverOk = false;
     drawSubjects(); draw();
   });
 
