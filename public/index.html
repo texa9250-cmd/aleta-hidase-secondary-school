@@ -692,26 +692,12 @@
         }
     </style>
 <style>
-.discuss-card{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:center;box-sizing:border-box;width:100%;max-width:1100px;margin:36px auto 0;padding:48px 36px;border-radius:24px;background:#0e1a35;border-top:4px solid #f08a5d;border-bottom:4px solid #f08a5d;text-align:left}
-.discuss-card *{box-sizing:border-box}
-.discuss-card .db-badge{display:inline-block;padding:6px 14px;margin-bottom:14px;border-radius:999px;border:1px solid rgba(240,138,93,.5);background:rgba(240,138,93,.18);color:#f08a5d;font-weight:700;font-size:.85rem}
-.discuss-card h2{margin:0 0 10px;color:#f4efe9;font-size:clamp(1.9rem,5vw,3rem);line-height:1.2}
-.discuss-card p{margin:0 0 22px;color:#c9b8a8;font-size:1.1rem;line-height:1.65}
-.discuss-card .db-btn{display:inline-flex;justify-content:center;gap:10px;padding:16px 32px;border-radius:999px;background:#f08a5d;color:#0e1a35;font-weight:800;text-decoration:none;transition:transform .25s,box-shadow .25s}
-.discuss-card .db-btn:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 #f4efe9}
-.discuss-card .db-btn:focus-visible{outline:3px solid #f4efe9;outline-offset:3px}
-.discuss-card .db-list{display:grid;gap:10px}
-.discuss-card .db-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(240,138,93,.3);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03))}
-.discuss-card .db-ic{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:1.25rem;background:rgba(240,138,93,.22)}
-.discuss-card .db-item b{display:block;color:#f4efe9}
-.discuss-card .db-item span:not(.db-ic){display:block;color:#c9b8a8;font-size:.9rem}
-@media(max-width:700px){.discuss-card{grid-template-columns:1fr;gap:20px;padding:32px 16px;text-align:center}.discuss-card .db-btn{display:flex;width:100%}.discuss-card .db-item{text-align:left}}
-@media(prefers-reduced-motion:reduce){.discuss-card .db-btn{transition:none}}
-.discuss-card{background:transparent;color:inherit}
-.discuss-card h2,.discuss-card p,.discuss-card .db-item b,.discuss-card .db-item span:not(.db-ic){color:inherit}
-.discuss-card .db-item{background:rgba(240,138,93,.08)}
-.discuss-card .db-btn:hover{box-shadow:5px 5px 0 rgba(240,138,93,.4)}
-.discuss-card .db-btn:focus-visible{outline-color:#f08a5d}
+.discuss-card{box-sizing:border-box;width:calc(100% - 24px);max-width:520px;margin:24px auto 0;padding:22px 18px;border-radius:18px;background:#0e1a35;border:2px solid #f08a5d;text-align:center}
+.discuss-card .db-badge{display:none}
+.discuss-card h2{margin:0 0 6px;padding:0;color:#fff!important;font-size:1.4rem;line-height:1.3}
+.discuss-card p{margin:0 0 14px;color:#f4efe9!important;font-size:1rem;line-height:1.5}
+.discuss-card .db-btn{display:inline-block;padding:11px 26px;border-radius:999px;background:#f08a5d;color:#0e1a35!important;font-weight:800;text-decoration:none}
+.discuss-card .db-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body id="top">
@@ -888,11 +874,6 @@
       <h2 data-en="Discussion board" data-am="የውይይት መድረክ">Discussion board</h2>
       <p data-en="Ask questions, share ideas and learn together." data-am="ጥያቄ ይጠይቁ፣ ሐሳብ ያጋሩ እና በጋራ ይማሩ።">Ask questions, share ideas and learn together.</p>
       <a class="db-btn" href="discuss.html"><span data-en="Open the board" data-am="መድረኩን ክፈት">Open the board</span> <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="db-list">
-      <div class="db-item"><span class="db-ic" aria-hidden="true">❓</span><div><b data-en="Ask" data-am="ይጠይቁ">Ask</b><span data-en="Get help with your lessons." data-am="በትምህርትዎ ላይ እገዛ ያግኙ።">Get help with your lessons.</span></div></div>
-      <div class="db-item"><span class="db-ic" aria-hidden="true">💡</span><div><b data-en="Share" data-am="ያጋሩ">Share</b><span data-en="Post your ideas and study tips." data-am="ሐሳብዎን እና የጥናት ዘዴዎን ያጋሩ።">Post your ideas and study tips.</span></div></div>
-      <div class="db-item"><span class="db-ic" aria-hidden="true">🤝</span><div><b data-en="Help" data-am="ይርዱ">Help</b><span data-en="Answer your classmates." data-am="ለክፍል ጓደኞችዎ መልስ ይስጡ።">Answer your classmates.</span></div></div>
     </div>
   </div>
 </section>
