@@ -691,6 +691,14 @@
             .visit-card ul{font-size:.8rem}
         }
     </style>
+<style>
+.discuss-banner{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin:36px auto 0;padding:56px 24px;border-radius:24px;background:#5b3fd1;color:#fff}
+.discuss-banner .db-ic{font-size:64px;line-height:1}
+.discuss-banner b{font-size:clamp(2rem,6vw,3.5rem);line-height:1.2}
+.discuss-banner span:not(.db-ic){font-size:1.25rem;color:#fff}
+.discuss-banner strong{margin-top:8px;padding:16px 36px;border-radius:999px;background:#fff;color:#35207f;font-size:1.25rem}
+.discuss-banner:focus-visible{outline:4px solid #ff7a3d;outline-offset:4px}
+</style>
 </head>
 <body id="top">
         
@@ -860,10 +868,12 @@
       <span class="ic">📙</span><h3 data-en="Grade 11" data-am="11ኛ ክፍል">Grade 11</h3>
       <p data-en="Explore the learning paths for Grade 11." data-am="ለ11ኛ ክፍል የተዘጋጁትን የመማር መንገዶች ይመልከቱ።">Explore the learning paths for Grade 11.</p><b data-en="Choose Grade 11 →" data-am="11ኛ ክፍልን ይምረጡ →">Choose Grade 11 →</b></a>
   </div>
-  <div class="lv-home-links">
-    <a href="levels.html" data-en="Choose a grade and find my path" data-am="ክፍል መርጬ መንገዴን ፈልግ">Choose a grade and find my path</a>
-    <a class="alt" href="discuss.html" data-en="Discussion board" data-am="የውይይት መድረክ">Discussion board</a>
-  </div>
+  <a class="discuss-banner" href="discuss.html">
+    <span class="db-ic" aria-hidden="true">💬</span>
+    <b data-en="Discussion board" data-am="የውይይት መድረክ">Discussion board</b>
+    <span data-en="Ask questions, share ideas and learn together." data-am="ጥያቄ ይጠይቁ፣ ሐሳብ ያጋሩ እና በጋራ ይማሩ።">Ask questions, share ideas and learn together.</span>
+    <strong data-en="Open the board" data-am="መድረኩን ክፈት">Open the board</strong>
+  </a>
 </section>
 
 <!-- ==================== FUNDING PORTAL ==================== -->
