@@ -89,16 +89,16 @@ function layout(active) {
     if (foot) foot.innerHTML = `<div class="lv-wrap">አለታ ህዳሴ School. Learn at your own pace; every path leads forward.</div>`;
     return;
   }
-  const nav = [['index.html','Home'],['announcements.html','Announcement'],['achievement.html','Achievements'],
+  const nav = [['home.html','Home'],['announcements.html','Announcement'],['achievement.html','Achievements'],
                ['history.html','About'],['contact.html','Contact'],['levels.html','Student levels','levels'],['discuss.html','Discussion','discuss']];
   const header = $('#lv-header');
   if (header) {
     header.innerHTML = `<div class="lv-wrap lv-bar">
-      <a class="lv-logo" href="index.html">አለታ <span>-ህዳሴ</span></a>
+      <a class="lv-logo" href="home.html">አለታ <span>-ህዳሴ</span></a>
       <button class="lv-menu" aria-expanded="false" aria-controls="lv-nav" data-en="Menu" data-am="ማውጫ">Menu</button>
       <nav id="lv-nav" aria-label="Main">${nav.map((n, i) => `<a href="${n[0]}" ${n[2] === active ? 'aria-current="page"' : ''}>${bi(n[1], ['መነሻ','ማስታወቂያ','ስኬቶች','ስለ ትምህርት ቤቱ','አግኙን','የተማሪዎች ደረጃዎች','ውይይት'][i])}</a>`).join('')}</nav>
       <button id="theme-toggle" class="lv-icon" type="button">☾</button></div>`;
-    header.insertAdjacentHTML('afterend', `<div class="lv-back-row"><div class="lv-back-in"><a class="lv-back-link" href="index.html" data-en="← Back to Home" data-am="← ወደ መነሻ ተመለስ">← Back to Home</a></div></div>`);
+    header.insertAdjacentHTML('afterend', `<div class="lv-back-row"><div class="lv-back-in"><a class="lv-back-link" href="home.html" data-en="← Back to Home" data-am="← ወደ መነሻ ተመለስ">← Back to Home</a></div></div>`);
     const b = $('.lv-menu'), n = $('#lv-nav');
     if (b && n) b.addEventListener('click', () => b.setAttribute('aria-expanded', n.classList.toggle('open')));
   }
@@ -296,7 +296,7 @@ function localApi(method, path, body, teacher) {
 function discussPage() {
   const S = {
     subject: SUBJECTS.includes(params.get('subject')) ? params.get('subject') : 'All',
-    level: LEVELS[params.get('level')] ? params.get('level') : 'All',
+    level: 'All',
     term: '',
     teacher: sessionStorage.getItem('lv_teacher') || '',
     teacherSubject: '',
@@ -305,9 +305,7 @@ function discussPage() {
   const list = $('#qlist'), voted = new Set(LS.get('lv_voted', []));
 
   $('#f-subject').innerHTML = '<option value="All" data-en="All subjects" data-am="ሁሉም ትምህርት ዓይነቶች">All subjects</option>' + SUBJECTS.map(s => `<option ${s === S.subject ? 'selected' : ''}>${esc(s)}</option>`).join('');
-  $('#f-level').innerHTML = '<option value="All" data-en="All paths" data-am="ሁሉም መንገዶች">All paths</option>' + Object.entries(LEVELS).map(([k, L]) => `<option value="${k}" data-en="${L.name}" data-am="${L.am}" ${k === S.level ? 'selected' : ''}>${L.name}</option>`).join('');
   $('#n-subject').innerHTML = SUBJECTS.map(s => `<option ${s === S.subject ? 'selected' : ''}>${esc(s)}</option>`).join('');
-  $('#n-level').innerHTML = Object.entries(LEVELS).map(([k, L]) => `<option value="${k}" data-en="${L.name}" data-am="${L.am}" ${k === S.level ? 'selected' : ''}>${L.name}</option>`).join('');
   if ($('#n-name')) $('#n-name').value = LS.get('lv_name', '');
 
   function syncTeacherScope() {
@@ -382,7 +380,6 @@ function discussPage() {
               <h3>${esc(q.title)}</h3>
               <div class="qa-card-meta">
                 <span class="qa-chip">${esc(q.subject)}</span>
-                ${LEVELS[q.level] ? `<span class="qa-chip path" data-en="${LEVELS[q.level].icon} ${esc(LEVELS[q.level].name)}" data-am="${LEVELS[q.level].icon} ${LEVELS[q.level].am}">${LEVELS[q.level].icon} ${esc(LEVELS[q.level].name)}</span>` : ''}
                 ${q.solved ? '<span class="qa-chip solved" data-en="✔ Verified" data-am="✔ የተረጋገጠ">✔ Verified</span>' : ''}
                 <span>${esc(q.author)}</span>
                 <span>·</span>
@@ -596,7 +593,7 @@ function discussPage() {
       title: $('#n-title').value.trim(),
       body: $('#n-body').value.trim(),
       subject: $('#n-subject').value,
-      level: $('#n-level').value,
+      level: 'foundation',
       name: $('#n-name').value.trim(),
       anon: $('#n-anon').checked
     };
