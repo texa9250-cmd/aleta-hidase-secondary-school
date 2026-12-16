@@ -5,7 +5,6 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
-const GRADE_SUBJECTS = require('./public/grade-subjects');
 
 const PORT = process.env.PORT || 3000;
 const SECRET = process.env.JWT_SECRET || (
@@ -14,8 +13,8 @@ const SECRET = process.env.JWT_SECRET || (
 );
 
 const CATEGORIES = ['Academic', 'Events', 'Sports', 'General'];
-const ROLES = ['admin', 'publisher', 'contributor', 'image-uploader', 'funding-manager'];
-const SUBJECTS = GRADE_SUBJECTS.ALL;
+const ROLES = ['admin', 'publisher', 'contributor'];
+const SUBJECTS = ['Mathematics','Physics','Chemistry','Biology','English','Aptitude','Geography','History','Economics','Civics','Information Technology'];
 const GRADES = ['9','10','11','12','all'];
 const NEWS_TAGS = ['General','Exam date','Registration','Rules','Results','Study tip'];
 const SRC_TYPES = ['Past exam','Textbook','Practice','Video','Reference','Notes'];
@@ -39,7 +38,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('admin','publisher','contributor','image-uploader','funding-manager')),
+  role TEXT NOT NULL CHECK (role IN ('admin','publisher','contributor')),
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS announcements (
@@ -55,15 +54,16 @@ CREATE TABLE IF NOT EXISTS announcements (
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );`);
 
-/* Rebuild older users tables to support every current role without touching linked rows. */
-(function allowFundingManagerRole() {
+/* Older databases only allow the roles admin and publisher. Rebuild the users table once so that
+   the 'contributor' role can be saved. Foreign keys are switched off while it is rebuilt so that no
+   linked rows (announcements, sources, notes) are touched. */
+(function allowContributorRole() {
   const row = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get();
-  if (!row || /'funding-manager'/.test(row.sql)) return;
-  const check = /role\s+IN\s*\([^)]*\)/i;
+  if (!row || /'contributor'/.test(row.sql)) return;
+  const check = /role\s+IN\s*\(\s*'admin'\s*,\s*'publisher'\s*\)/i;
   const head = /CREATE\s+TABLE\s+["`]?users["`]?/i;
-  if (!check.test(row.sql) || !head.test(row.sql)) { console.warn('WARNING: could not update the users table for the funding-manager role.'); return; }
-  const newSql = row.sql.replace(head, 'CREATE TABLE users_new')
-    .replace(check, "role IN ('admin','publisher','contributor','image-uploader','funding-manager')");
+  if (!check.test(row.sql) || !head.test(row.sql)) { console.warn('WARNING: could not update the users table for the contributor role.'); return; }
+  const newSql = row.sql.replace(head, 'CREATE TABLE users_new').replace(check, "role IN ('admin','publisher','contributor')");
   db.exec('PRAGMA foreign_keys = OFF');
   try {
     db.exec('BEGIN');
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS announcements (
     db.exec('DROP TABLE users');
     db.exec('ALTER TABLE users_new RENAME TO users');
     db.exec('COMMIT');
-    console.log("✅ users table updated: the 'funding-manager' role is now available");
+    console.log("✅ users table updated: the 'contributor' role is now available");
   } catch (e) {
     try { db.exec('ROLLBACK'); } catch {}
     console.error('ERROR: users table update failed:', e.message);
@@ -164,37 +164,6 @@ function loginLimited(ip) {
 }
 
 const CONTRIBUTOR_PATHS = /^\/api\/(me(\/|$)|admin\/short-notes|portal\/admin\/resources)/;
-const IMAGE_UPLOADER_PATHS = new Set([
-  'GET /api/me',
-  'PATCH /api/me/password',
-  'POST /api/admin/content-assets'
-]);
-const FUNDING_MANAGER_PATHS = new Set([
-  'GET /api/me',
-  'PATCH /api/me/password',
-  'GET /api/admin/funding/projects',
-  'POST /api/admin/funding/projects',
-  'GET /api/admin/funding/accounts',
-  'POST /api/admin/funding/accounts',
-  'GET /api/admin/funding/info',
-  'PUT /api/admin/funding/info',
-  'GET /api/admin/funding/donations',
-  'POST /api/admin/funding/donations',
-  'GET /api/admin/funding/updates',
-  'POST /api/admin/funding/updates'
-]);
-const FUNDING_MANAGER_ITEM_PATHS = /^(PUT|DELETE) \/api\/admin\/funding\/(projects|accounts)\/[^/]+$|^DELETE \/api\/admin\/funding\/(donations|updates)\/[^/]+$/;
-const PUBLISHER_PATHS = new Set([
-  'GET /api/me',
-  'PATCH /api/me/password',
-  'GET /api/admin/announcements',
-  'POST /api/admin/announcements',
-  'GET /api/portal/admin/news',
-  'POST /api/portal/admin/news',
-  'GET /api/admin/home-events',
-  'POST /api/admin/home-events'
-]);
-const PUBLISHER_ITEM_PATHS = /^(PUT|DELETE) \/api\/admin\/announcements\/[^/]+$|^(PUT|DELETE) \/api\/portal\/admin\/news\/[^/]+$/;
 
 function auth(req, res, next) {
   const m = /^Bearer (.+)$/.exec(req.get('Authorization') || '');
@@ -203,22 +172,8 @@ function auth(req, res, next) {
     const { id } = jwt.verify(m[1], SECRET);
     const user = db.prepare('SELECT id, username, full_name, role FROM users WHERE id = ?').get(id);
     if (!user) return res.status(401).json({ error: 'Account no longer exists.' });
-    const requestPath = req.originalUrl.split('?')[0];
-    if (user.role === 'image-uploader' && !IMAGE_UPLOADER_PATHS.has(`${req.method} ${requestPath}`)) {
-      return res.status(403).json({ error: 'This account can only upload images to page destinations.' });
-    }
-    if (user.role === 'funding-manager' &&
-        !FUNDING_MANAGER_PATHS.has(`${req.method} ${requestPath}`) &&
-        !FUNDING_MANAGER_ITEM_PATHS.test(`${req.method} ${requestPath}`)) {
-      return res.status(403).json({ error: 'This account can only manage school funding.' });
-    }
-    if (user.role === 'publisher' &&
-        !PUBLISHER_PATHS.has(`${req.method} ${requestPath}`) &&
-        !PUBLISHER_ITEM_PATHS.test(`${req.method} ${requestPath}`)) {
-      return res.status(403).json({ error: 'This account can only manage announcements, exam news and event cards.' });
-    }
     // Contributors may only use their own account, question sources and short notes.
-    if (user.role === 'contributor' && !CONTRIBUTOR_PATHS.test(requestPath)) {
+    if (user.role === 'contributor' && !CONTRIBUTOR_PATHS.test(req.originalUrl.split('?')[0])) {
       return res.status(403).json({ error: 'This account can only add question sources and short notes.' });
     }
     req.user = user;
@@ -230,8 +185,6 @@ function auth(req, res, next) {
 
 const adminOnly = (req, res, next) =>
   req.user.role === 'admin' ? next() : res.status(403).json({ error: 'Admins only.' });
-const fundingManagerOrAdmin = (req, res, next) =>
-  ['admin', 'funding-manager'].includes(req.user.role) ? next() : res.status(403).json({ error: 'Funding managers or admins only.' });
 
 function cleanAnnouncement(b) {
   const title = String(b.title ?? '').trim();
@@ -533,10 +486,10 @@ app.get('/api/home-events', (req, res) => {
     "SELECT id,title,event_date,description,location FROM home_events WHERE event_date >= date('now') ORDER BY event_date,id"
   ).all());
 });
-app.get('/api/admin/home-events', auth, (req, res) => {
+app.get('/api/admin/home-events', auth, adminOnly, (req, res) => {
   res.json(db.prepare('SELECT id,title,event_date,description,location FROM home_events ORDER BY event_date,id').all());
 });
-app.post('/api/admin/home-events', auth, (req, res) => {
+app.post('/api/admin/home-events', auth, adminOnly, (req, res) => {
   const title = String(req.body.title ?? '').trim();
   const eventDate = String(req.body.event_date ?? '');
   const description = String(req.body.description ?? '').trim();
@@ -815,9 +768,6 @@ app.post('/api/admin/content-assets', auth, express.raw({ type: Object.keys(CONT
 
   console.log('[content-assets upload] INCOMING', { type, key, mime, bytes: buffer?.length });
 
-  if (req.user.role === 'image-uploader' && !mime.startsWith('image/'))
-    return res.status(400).json({ error: 'This account can upload images only.' });
-
   if (!validContentTarget(type, key)) {
     console.error(`❌ UPLOAD REJECTED: Type = "${type}", Key = "${key}"`);
     return res.status(400).json({ error: 'Choose a valid page and item for this upload.' });
@@ -960,23 +910,15 @@ app.get('/api/portal/resources', (req, res) => {
 app.get('/api/grade/resources', (req, res) => {
   const g = String(req.query.grade ?? '');
   if (!GRADES.includes(g) || g === 'all') return res.status(400).json({ error: 'Choose a grade.' });
-  const stream = String(req.query.stream ?? '');
-  if (g === '11' && !['natural', 'social'].includes(stream))
-    return res.status(400).json({ error: 'Choose a Grade 11 stream.' });
-  const rows = g === '11'
-    ? db.prepare(`SELECT id,title,subject,stream,type,year,description,url,file_name,file_size,grade,note_text
-        FROM portal_resources WHERE published=1 AND grade IN (?, 'all')
-        AND (stream = ? OR stream = 'both' OR stream = '') ORDER BY id DESC`).all(g, stream)
-    : db.prepare(`SELECT id,title,subject,stream,type,year,description,url,file_name,file_size,grade,note_text
-        FROM portal_resources WHERE published=1 AND grade IN (?, 'all') ORDER BY id DESC`).all(g);
-  res.json(rows
+  res.json(db.prepare(`SELECT id,title,subject,stream,type,year,description,url,file_name,file_size,grade,note_text
+    FROM portal_resources WHERE published=1 AND grade IN (?, 'all') ORDER BY id DESC`).all(g)
     .map(r => ({ ...r, file_url: r.file_name ? `/api/portal/resources/${r.id}/file` : null })));
 });
 
 /* ---------- DEDICATED SHORT NOTES ROUTES (Bypasses portal-routes.js) ---------- */
 
 app.get('/api/admin/short-notes', auth, (req, res) => {
-  res.json(db.prepare(`SELECT id, title, subject, stream, grade, description, published, note_text
+  res.json(db.prepare(`SELECT id, title, subject, grade, description, published, note_text
     FROM portal_resources WHERE type='Notes' ORDER BY id DESC`).all().map(r => ({ ...r, published: !!r.published })));
 });
 
@@ -984,22 +926,17 @@ app.post('/api/admin/short-notes', auth, (req, res) => {
   const title = String(req.body.title ?? '').trim();
   const subject = String(req.body.subject ?? '').trim();
   const grade = String(req.body.grade ?? '12');
-  const stream = grade === '11' ? String(req.body.stream ?? '') : 'both';
   const desc = String(req.body.description ?? '').trim();
   const pub = req.body.published ? 1 : 0;
   const noteText = String(req.body.note_text ?? '').trim();
 
   if (!title) return res.status(400).json({ error: 'Title is required.' });
-  if (!GRADES.includes(grade)) return res.status(400).json({ error: 'Choose a valid grade.' });
-  if (grade === '11' && !['natural', 'social'].includes(stream))
-    return res.status(400).json({ error: 'Choose a Grade 11 stream.' });
-  if (!GRADE_SUBJECTS.isValidSubject(grade, stream, subject))
-    return res.status(400).json({ error: 'Choose a subject supported by this grade and stream.' });
+  if (!SUBJECTS.includes(subject)) return res.status(400).json({ error: 'Choose a valid subject.' });
 
   try {
     const r = db.prepare(`INSERT INTO portal_resources (title, subject, stream, type, year, description, url, published, author_id, grade, note_text)
-      VALUES (?, ?, ?, 'Notes', '', ?, '', ?, ?, ?, ?)`)
-      .run(title, subject, stream, desc, pub, req.user.id, grade, noteText);
+      VALUES (?, ?, 'both', 'Notes', '', ?, '', ?, ?, ?, ?)`)
+      .run(title, subject, desc, pub, req.user.id, grade, noteText);
     res.status(201).json({ id: Number(r.lastInsertRowid) });
   } catch (err) {
     console.error('DB Insert Error:', err);
@@ -1028,13 +965,16 @@ app.delete('/api/admin/short-notes/:id', auth, (req, res) => {
 
 app.get('/api/portal/resources/:id/file', (req, res) => {
   const r = db.prepare('SELECT * FROM portal_resources WHERE id=? AND published=1').get(req.params.id);
-  if (!r || !r.file_path) return res.status(404).json({ error: 'Not found.' });
+  // PDFs uploaded in admin are saved as file_stored in uploads/portal; others as file_path
+  const file = r && (r.file_stored ? path.join(__dirname, 'uploads', 'portal', path.basename(r.file_stored))
+    : r.file_path ? path.join(UPLOAD_DIR, r.file_path) : '');
+  if (!file || !fs.existsSync(file)) return res.status(404).json({ error: 'Not found.' });
 
   const download = req.query.download === '1';
   res.type('application/pdf');
   res.set('Content-Disposition',
-    `${download ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(r.file_name)}`);
-  res.sendFile(path.join(UPLOAD_DIR, r.file_path));
+    `${download ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(r.file_name || 'file.pdf')}`);
+  res.sendFile(file);
 });
 
 function cleanNews(b) {
@@ -1266,10 +1206,10 @@ app.get('/api/funding/projects', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(db.prepare(`SELECT ${FUNDING_COLS} FROM funding_projects WHERE published = 1 ORDER BY created_at, rowid`).all().map(fundingRow));
 });
-app.get('/api/admin/funding/projects', auth, fundingManagerOrAdmin, (req, res) => {
+app.get('/api/admin/funding/projects', auth, adminOnly, (req, res) => {
   res.json(db.prepare(`SELECT ${FUNDING_COLS} FROM funding_projects ORDER BY created_at, rowid`).all().map(fundingRow));
 });
-app.post('/api/admin/funding/projects', auth, fundingManagerOrAdmin, (req, res) => {
+app.post('/api/admin/funding/projects', auth, adminOnly, (req, res) => {
   const { value: v, error } = cleanFundingProject(req.body || {});
   if (error) return res.status(400).json({ error });
   const id = crypto.randomUUID();
@@ -1277,14 +1217,14 @@ app.post('/api/admin/funding/projects', auth, fundingManagerOrAdmin, (req, res) 
     .run(id, v.icon, v.title, v.titleAm, v.description, v.descriptionAm, v.ben, v.benAm, v.purpose, v.purposeAm, v.goal, v.raised, v.published);
   res.status(201).json({ id });
 });
-app.put('/api/admin/funding/projects/:id', auth, fundingManagerOrAdmin, (req, res) => {
+app.put('/api/admin/funding/projects/:id', auth, adminOnly, (req, res) => {
   const { value: v, error } = cleanFundingProject(req.body || {});
   if (error) return res.status(400).json({ error });
   const r = db.prepare('UPDATE funding_projects SET icon=?,title=?,title_am=?,description=?,description_am=?,beneficiaries=?,beneficiaries_am=?,purpose=?,purpose_am=?,goal=?,raised=?,published=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')
     .run(v.icon, v.title, v.titleAm, v.description, v.descriptionAm, v.ben, v.benAm, v.purpose, v.purposeAm, v.goal, v.raised, v.published, req.params.id);
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'Project not found.' });
 });
-app.delete('/api/admin/funding/projects/:id', auth, fundingManagerOrAdmin, (req, res) => {
+app.delete('/api/admin/funding/projects/:id', auth, adminOnly, (req, res) => {
   const r = db.prepare('DELETE FROM funding_projects WHERE id=?').run(req.params.id);
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'Project not found.' });
 });
@@ -1297,8 +1237,8 @@ const getFundInfo = () => {
   return out;
 };
 app.get('/api/funding/info', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(getFundInfo()); });
-app.get('/api/admin/funding/info', auth, fundingManagerOrAdmin, (req, res) => res.json(getFundInfo()));
-app.put('/api/admin/funding/info', auth, fundingManagerOrAdmin, (req, res) => {
+app.get('/api/admin/funding/info', auth, adminOnly, (req, res) => res.json(getFundInfo()));
+app.put('/api/admin/funding/info', auth, adminOnly, (req, res) => {
   const b = req.body || {}, up = db.prepare('INSERT INTO funding_settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value');
   const vals = {};
   for (const k of FUND_INFO_KEYS) {
@@ -1318,12 +1258,12 @@ app.get('/api/funding/donations', (req, res) => {
     FROM funding_donations d JOIN funding_projects p ON p.id=d.project_id WHERE p.published=1
     ORDER BY d.donated_at DESC, d.created_at DESC, d.rowid DESC LIMIT 50`).all());
 });
-app.get('/api/admin/funding/donations', auth, fundingManagerOrAdmin, (req, res) => {
+app.get('/api/admin/funding/donations', auth, adminOnly, (req, res) => {
   res.json(db.prepare(`SELECT d.id,d.project_id,p.title AS project_title,d.donor_name,d.anonymous,d.amount,d.donated_at,d.reference
     FROM funding_donations d JOIN funding_projects p ON p.id=d.project_id ORDER BY d.donated_at DESC, d.created_at DESC, d.rowid DESC LIMIT 200`).all()
     .map(r => ({ ...r, anonymous: !!r.anonymous })));
 });
-app.post('/api/admin/funding/donations', auth, fundingManagerOrAdmin, (req, res) => {
+app.post('/api/admin/funding/donations', auth, adminOnly, (req, res) => {
   const b = req.body || {}, amount = fundMoney(b.amount), date = String(b.donated_at ?? '');
   const project = db.prepare('SELECT id FROM funding_projects WHERE id=?').get(String(b.project_id ?? ''));
   if (!project) return res.status(400).json({ error: 'Choose a project.' });
@@ -1337,7 +1277,7 @@ app.post('/api/admin/funding/donations', auth, fundingManagerOrAdmin, (req, res)
   });
   res.status(201).json({ id });
 });
-app.delete('/api/admin/funding/donations/:id', auth, fundingManagerOrAdmin, (req, res) => {
+app.delete('/api/admin/funding/donations/:id', auth, adminOnly, (req, res) => {
   const d = db.prepare('SELECT id,project_id,amount FROM funding_donations WHERE id=?').get(req.params.id);
   if (!d) return res.status(404).json({ error: 'Donation not found.' });
   tx(() => {
@@ -1354,11 +1294,11 @@ app.get('/api/funding/updates', (req, res) => {
   res.json(db.prepare(`SELECT u.id,u.project_id,u.title,u.body,u.photo_url,u.update_date FROM funding_updates u
     JOIN funding_projects p ON p.id=u.project_id WHERE p.published=1 ORDER BY u.update_date DESC, u.created_at DESC, u.rowid DESC LIMIT 30`).all());
 });
-app.get('/api/admin/funding/updates', auth, fundingManagerOrAdmin, (req, res) => {
+app.get('/api/admin/funding/updates', auth, adminOnly, (req, res) => {
   res.json(db.prepare(`SELECT u.id,u.project_id,p.title AS project_title,u.title,u.body,u.photo_url,u.update_date FROM funding_updates u
     JOIN funding_projects p ON p.id=u.project_id ORDER BY u.update_date DESC, u.created_at DESC, u.rowid DESC LIMIT 100`).all());
 });
-app.post('/api/admin/funding/updates', auth, fundingManagerOrAdmin, (req, res) => {
+app.post('/api/admin/funding/updates', auth, adminOnly, (req, res) => {
   const b = req.body || {}, title = fundText(b.title, 121), body = fundText(b.body, 1001), photo = fundText(b.photo_url, 501), date = String(b.update_date ?? '');
   const project = db.prepare('SELECT id FROM funding_projects WHERE id=?').get(String(b.project_id ?? ''));
   if (!project) return res.status(400).json({ error: 'Choose a project.' });
@@ -1370,7 +1310,7 @@ app.post('/api/admin/funding/updates', auth, fundingManagerOrAdmin, (req, res) =
   db.prepare('INSERT INTO funding_updates(id,project_id,title,body,photo_url,update_date) VALUES (?,?,?,?,?,?)').run(id, project.id, title, body, photo, date);
   res.status(201).json({ id });
 });
-app.delete('/api/admin/funding/updates/:id', auth, fundingManagerOrAdmin, (req, res) => {
+app.delete('/api/admin/funding/updates/:id', auth, adminOnly, (req, res) => {
   const r = db.prepare('DELETE FROM funding_updates WHERE id=?').run(req.params.id);
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'Update not found.' });
 });
@@ -1406,10 +1346,10 @@ app.get('/api/funding/accounts', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(db.prepare(`SELECT id,kind,bank_name,account_number,owner_name,note FROM funding_accounts WHERE published = 1 ${ACC_ORDER}`).all());
 });
-app.get('/api/admin/funding/accounts', auth, fundingManagerOrAdmin, (req, res) => {
+app.get('/api/admin/funding/accounts', auth, adminOnly, (req, res) => {
   res.json(db.prepare(`SELECT ${ACC_COLS} FROM funding_accounts ${ACC_ORDER}`).all().map(accRow));
 });
-app.post('/api/admin/funding/accounts', auth, fundingManagerOrAdmin, (req, res) => {
+app.post('/api/admin/funding/accounts', auth, adminOnly, (req, res) => {
   const { value: v, error } = cleanFundingAccount(req.body || {});
   if (error) return res.status(400).json({ error });
   const id = crypto.randomUUID();
@@ -1417,14 +1357,14 @@ app.post('/api/admin/funding/accounts', auth, fundingManagerOrAdmin, (req, res) 
     .run(id, v.kind, v.bank, v.number, v.owner, v.note, v.published);
   res.status(201).json({ id });
 });
-app.put('/api/admin/funding/accounts/:id', auth, fundingManagerOrAdmin, (req, res) => {
+app.put('/api/admin/funding/accounts/:id', auth, adminOnly, (req, res) => {
   const { value: v, error } = cleanFundingAccount(req.body || {});
   if (error) return res.status(400).json({ error });
   const r = db.prepare('UPDATE funding_accounts SET kind=?,bank_name=?,account_number=?,owner_name=?,note=?,published=? WHERE id=?')
     .run(v.kind, v.bank, v.number, v.owner, v.note, v.published, req.params.id);
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'Account not found.' });
 });
-app.delete('/api/admin/funding/accounts/:id', auth, fundingManagerOrAdmin, (req, res) => {
+app.delete('/api/admin/funding/accounts/:id', auth, adminOnly, (req, res) => {
   const r = db.prepare('DELETE FROM funding_accounts WHERE id=?').run(req.params.id);
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'Account not found.' });
 });
