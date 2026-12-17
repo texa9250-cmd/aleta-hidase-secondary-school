@@ -33,6 +33,15 @@
       border-color: #ffffff;
       text-decoration: none;
     }
+    #board-section[hidden],#ask-section[hidden],#questions-section[hidden],#teacher-box[hidden],#hero-actions[hidden],#board-badge[hidden],#streams11[hidden]{display:none!important}
+    .qa-board-badge{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.2rem 0 .8rem;color:#fff;font-weight:700;font-size:1.1rem}
+    .qa-board-change{color:#ffd9c7;font-size:.9rem;font-weight:600}
+    .qa-board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.8rem;margin-top:1rem}
+    .qa-board{display:block;padding:1.1rem 1.2rem;border:1px solid #d5dbea;border-radius:14px;background:#fff;color:#101733;text-decoration:none;font-weight:700;font-size:1.15rem}
+    .qa-board small{display:block;margin-top:.3rem;font-weight:500;font-size:.85rem;color:#5b6783}
+    .qa-board:hover,.qa-board:focus-visible{border-color:#ff7a3d;text-decoration:none}
+    .qa-board.primary{background:#101733;color:#fff;border-color:#101733}
+    .qa-board.primary small{color:#cdd5f0}
   </style>
 </head>
 <body class="lv-page qa-page" data-page="discuss" data-build="qa-nav-2026-10-15">
@@ -50,7 +59,8 @@
     
     <p class="qa-kicker" data-en="Student community" data-am="የተማሪዎች ማኅበረሰብ">Student community</p>
     <h1 data-en="Discussion board" data-am="የውይይት መድረክ">Discussion board</h1>
-    <div class="qa-hero-actions">
+    <p class="qa-board-badge" id="board-badge" hidden></p>
+    <div class="qa-hero-actions" id="hero-actions" hidden>
       <a class="lv-btn" href="#ask-section" data-en="Ask a question" data-am="ጥያቄ ይጠይቁ">Ask a question</a>
       <a class="lv-btn ghost qa-hero-ghost" href="#questions-section" data-en="Browse questions" data-am="ጥያቄዎችን ይመልከቱ">Browse questions</a>
     </div>
@@ -60,7 +70,9 @@
 <main class="lv-wrap qa-main">
   <div id="mode"></div>
 
-  <section id="ask-section" class="qa-panel">
+  <section id="board-section" class="qa-panel" hidden></section>
+
+  <section id="ask-section" class="qa-panel" hidden>
     <div class="qa-panel-head">
       <h2 data-en="Ask a question" data-am="ጥያቄ ይጠይቁ">Ask a question</h2>
     </div>
@@ -84,7 +96,7 @@
     </form>
   </section>
 
-  <section id="questions-section" class="qa-panel">
+  <section id="questions-section" class="qa-panel" hidden>
     <div class="qa-panel-head">
       <h2 data-en="Questions" data-am="ጥያቄዎች">Questions</h2>
     </div>
@@ -97,7 +109,7 @@
     <div id="qlist" class="qa-list"></div>
   </section>
 
-  <details id="teacher-box" class="qa-teacher">
+  <details id="teacher-box" class="qa-teacher" hidden>
     <summary data-en="Teacher tools" data-am="የመምህራን መሣሪያዎች">Teacher tools</summary>
     <form class="qa-teacher-form" id="teacher-form">
       <label class="qa-label"><span data-en="Teacher code" data-am="የመምህር ኮድ">Teacher code</span>

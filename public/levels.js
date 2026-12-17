@@ -208,7 +208,7 @@ function levelPage() {
           <a class="lv-btn" href="/portal/notes.html?subject=${q}">${X.notes}: ${esc(subject)}</a>
           <a class="lv-btn" href="/portal/topics.html?subject=${q}">${X.topics}</a>
           <a class="lv-btn" href="/portal/resources.html?subject=${q}">${X.sources}</a>`}
-          <a class="lv-btn ghost" href="discuss.html?subject=${q}&level=${key}">${X.ask}</a></div></div>
+          <a class="lv-btn ghost" href="discuss.html?subject=${q}&level=${key}${gq}">${X.ask}</a></div></div>
         ${grade ? `<div class="lv-block"><a class="lv-btn ghost small" href="levels.html?subject=${q}">${am ? 'ክፍል ይቀይሩ (አሁን ' + grade + 'ኛ ክፍል)' : 'Change grade (now Grade ' + grade + ')'}</a></div>` : ''}
         <div class="lv-block"><h2>${X.change}</h2><div class="lv-actions">
           ${Object.entries(LEVELS).filter(([k]) => k !== key).map(([k, x]) => `<a class="lv-btn ghost small" href="level.html?level=${k}&subject=${q}${gq}">${x.icon} ${x.name} · ${x.am}</a>`).join('')}</div></div>
@@ -266,15 +266,15 @@ async function call(method, path, body, teacher) {
 /* browser-only copy of the same routes: works before the server part is installed (posts stay on this device) */
 function localApi(method, path, body, teacher) {
   const d = LS.get('lv_discuss', {next: 1, q: []}), save = () => LS.set('lv_discuss', d);
-  const pub = q => ({id:q.id, title:q.title, body:q.body, subject:q.subject, level:q.level, author:q.anon ? 'Anonymous' : (q.name || 'Student'),
+  const pub = q => ({id:q.id, title:q.title, body:q.body, subject:q.subject, level:q.level, grade:q.grade, stream:q.stream, author:q.anon ? 'Anonymous' : (q.name || 'Student'),
     createdAt:q.createdAt, answers:q.a.length, solved:q.a.some(a => a.verified)});
   let m;
   if (method === 'GET' && (m = path.match(/^\/questions(?:\?(.*))?$/))) {
     const p = new URLSearchParams(m[1] || '');
-    return d.q.filter(q => (!p.get('subject') || q.subject === p.get('subject')) && (!p.get('level') || q.level === p.get('level'))).sort((a, b) => b.id - a.id).map(pub);
+    return d.q.filter(q => (!p.get('subject') || q.subject === p.get('subject')) && (!p.get('level') || q.level === p.get('level')) && (!p.get('grade') || q.grade === p.get('grade')) && (!p.get('stream') || q.stream === p.get('stream'))).sort((a, b) => b.id - a.id).map(pub);
   }
   if (method === 'POST' && path === '/questions') {
-    const q = {id: d.next++, title: body.title, body: body.body, subject: body.subject, level: body.level, name: body.name, anon: !!body.anon, createdAt: new Date().toISOString(), a: []};
+    const q = {id: d.next++, title: body.title, body: body.body, subject: body.subject, level: body.level, grade: body.grade, stream: body.stream, name: body.name, anon: !!body.anon, createdAt: new Date().toISOString(), a: []};
     d.q.push(q); save(); return {id: q.id};
   }
   if (method === 'GET' && (m = path.match(/^\/questions\/(\d+)$/))) {
@@ -293,9 +293,77 @@ function localApi(method, path, body, teacher) {
   throw new Error('This needs the school server. Ask your teacher to enable it.');
 }
 
+/* ---- Discussion boards: Grade 9, Grade 10, Grade 11 Natural Science and Grade 11 Social Science ---- */
+const D_COMMON = ['Mathematics', 'English', 'Geography', 'History', 'Economics', 'Citizenship Education', 'Information Technology (IT)', 'Physics', 'Chemistry', 'Biology'];
+const D_NAT = ['Mathematics', 'English', 'Physics', 'Chemistry', 'Biology', 'Agriculture', 'Information Technology (IT)'];
+const D_SOC = ['Mathematics', 'English', 'Geography', 'History', 'Economics', 'Citizenship Education', 'Information Technology (IT)'];
+const BOARDS = {
+  '9':         {grade: '9',  stream: '',        en: 'Grade 9',  am: '9ኛ ክፍል',  subjects: D_COMMON},
+  '10':        {grade: '10', stream: '',        en: 'Grade 10', am: '10ኛ ክፍል', subjects: D_COMMON},
+  '11-natural': {grade: '11', stream: 'natural', en: 'Grade 11 · Natural Science', am: '11ኛ ክፍል · የተፈጥሮ ሳይንስ', subjects: D_NAT},
+  '11-social':  {grade: '11', stream: 'social',  en: 'Grade 11 · Social Science',  am: '11ኛ ክፍል · የማኅበራዊ ሳይንስ', subjects: D_SOC}
+};
+const D_KNOWN = [...new Set([...D_COMMON, ...D_NAT, ...D_SOC])];
+const D_ALIAS = {'Civics': 'Citizenship Education', 'Citizenship': 'Citizenship Education', 'Civic Education': 'Citizenship Education',
+  'ICT': 'Information Technology (IT)', 'IT': 'Information Technology (IT)', 'Information Technology': 'Information Technology (IT)'};
+const canonS = s => D_ALIAS[s] || s;
+const rawLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const normStream = v => ({nat: 'natural', soc: 'social'}[v] || v);
+function boardFromParams() {
+  const g = params.get('grade');
+  if (g === '9' || g === '10') return g;
+  if (g === '11') {
+    const st = normStream(params.get('stream')) || normStream(rawLS('aleta-stream'));
+    if (st === 'natural' || st === 'social') return '11-' + st;
+  }
+  return null;
+}
+function rememberedBoard() {
+  const last = LS.get('lv_board', null);
+  if (BOARDS[last]) return last;
+  const g = rawLS('aleta-grade'), st = normStream(rawLS('aleta-stream'));
+  if (g === '9' || g === '10') return g;
+  if (g === '11' && (st === 'natural' || st === 'social')) return '11-' + st;
+  return null;
+}
+/* Shows either the board chooser (no board yet) or the board page, and returns the chosen board key. */
+function setupBoards() {
+  const key = boardFromParams(), extra = ['subject', 'level'].filter(k => params.get(k)).map(k => `&${k}=${encodeURIComponent(params.get(k))}`).join('');
+  const show = (sel, on) => { const e = $(sel); if (e) e.hidden = !on; };
+  ['#ask-section', '#questions-section', '#teacher-box', '#hero-actions'].forEach(s => show(s, !!key));
+  show('#board-badge', !!key); show('#board-section', !key);
+  if (key) {
+    LS.set('lv_board', key);
+    const B = BOARDS[key];
+    $('#board-badge').innerHTML = `${bi(B.en, B.am)} <a href="discuss.html" class="qa-board-change">${bi('Change board', 'መድረክ ቀይር')}</a>`;
+    document.title = `${B.en} | Discussion board | አለታ ህዳሴ`;
+    return key;
+  }
+  const mine = rememberedBoard(), pre11 = params.get('grade') === '11';
+  const card = (href, en, am, sub, subAm, cls = '') => `<a class="qa-board ${cls}" href="${href}">${bi(en, am)}<small>${bi(sub, subAm)}</small></a>`;
+  $('#board-section').innerHTML = `
+    <div class="qa-panel-head"><h2>${bi('Choose your discussion board', 'የውይይት መድረክዎን ይምረጡ')}</h2></div>
+    <p class="lv-note">${bi('Each grade has its own board for questions and answers. Grade 11 has one board for each stream.', 'እያንዳንዱ ክፍል የራሱ የጥያቄና መልስ መድረክ አለው። 11ኛ ክፍል ለእያንዳንዱ የትምህርት መስክ የራሱ መድረክ አለው።')}</p>
+    ${mine ? `<div class="qa-board-grid">${card('discuss.html?' + (BOARDS[mine].stream ? `grade=11&stream=${BOARDS[mine].stream}` : 'grade=' + BOARDS[mine].grade) + extra, 'Continue: ' + BOARDS[mine].en, 'ቀጥል፦ ' + BOARDS[mine].am, 'Your board', 'የእርስዎ መድረክ', 'primary')}</div>` : ''}
+    <div class="qa-board-grid">
+      ${card('discuss.html?grade=9' + extra, 'Grade 9', '9ኛ ክፍል', '10 subjects', '10 የትምህርት ዓይነቶች')}
+      ${card('discuss.html?grade=10' + extra, 'Grade 10', '10ኛ ክፍል', '10 subjects', '10 የትምህርት ዓይነቶች')}
+      <a class="qa-board" href="#" id="pick11">${bi('Grade 11', '11ኛ ክፍል')}<small>${bi('Choose your stream', 'መስክዎን ይምረጡ')}</small></a>
+    </div>
+    <div class="qa-board-grid" id="streams11" ${pre11 ? '' : 'hidden'}>
+      ${card('discuss.html?grade=11&stream=natural' + extra, 'Grade 11 · Natural Science', '11ኛ ክፍል · የተፈጥሮ ሳይንስ', 'Maths, Physics, Chemistry, Biology, Agriculture', 'ሂሳብ፣ ፊዚክስ፣ ኬሚስትሪ፣ ባዮሎጂ፣ ግብርና')}
+      ${card('discuss.html?grade=11&stream=social' + extra, 'Grade 11 · Social Science', '11ኛ ክፍል · የማኅበራዊ ሳይንስ', 'Geography, History, Economics, Citizenship', 'ጂኦግራፊ፣ ታሪክ፣ ኢኮኖሚክስ፣ ሥነ ዜጋ')}
+    </div>`;
+  $('#pick11').addEventListener('click', e => { e.preventDefault(); $('#streams11').hidden = false; $('#streams11').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
+  return null;
+}
+
 function discussPage() {
+  const boardKey = setupBoards();
+  if (!boardKey) return;                       // the chooser is showing; the board starts after a choice
+  const BOARD = BOARDS[boardKey], BSUBJ = BOARD.subjects;
   const S = {
-    subject: SUBJECTS.includes(params.get('subject')) ? params.get('subject') : 'All',
+    subject: BSUBJ.includes(canonS(params.get('subject'))) ? canonS(params.get('subject')) : 'All',
     level: 'All',
     term: '',
     teacher: sessionStorage.getItem('lv_teacher') || '',
@@ -304,12 +372,13 @@ function discussPage() {
   };
   const list = $('#qlist'), voted = new Set(LS.get('lv_voted', []));
 
-  $('#f-subject').innerHTML = '<option value="All" data-en="All subjects" data-am="ሁሉም ትምህርት ዓይነቶች">All subjects</option>' + SUBJECTS.map(s => `<option ${s === S.subject ? 'selected' : ''}>${esc(s)}</option>`).join('');
-  $('#n-subject').innerHTML = SUBJECTS.map(s => `<option ${s === S.subject ? 'selected' : ''}>${esc(s)}</option>`).join('');
+  $('#f-subject').innerHTML = '<option value="All" data-en="All subjects" data-am="ሁሉም ትምህርት ዓይነቶች">All subjects</option>' + BSUBJ.map(s => `<option ${s === S.subject ? 'selected' : ''}>${esc(s)}</option>`).join('');
+  $('#n-subject').innerHTML = BSUBJ.map(s => `<option ${s === S.subject ? 'selected' : ''}>${esc(s)}</option>`).join('');
   if ($('#n-name')) $('#n-name').value = LS.get('lv_name', '');
 
+  const tScoped = () => mode === 'server' && Boolean(S.teacher) && BSUBJ.includes(S.teacherSubject);
   function syncTeacherScope() {
-    const active = mode === 'server' && Boolean(S.teacher) && SUBJECTS.includes(S.teacherSubject);
+    const active = tScoped();
     const filter = $('#f-subject'), askSubject = $('#n-subject');
     if (active) {
       S.subject = S.teacherSubject;
@@ -361,14 +430,25 @@ function discussPage() {
 
   async function load() {
     const p = new URLSearchParams();
-    if (S.subject !== 'All') p.set('subject', S.subject);
+    p.set('grade', BOARD.grade); if (BOARD.stream) p.set('stream', BOARD.stream);
     if (S.level !== 'All') p.set('level', S.level);
     try {
       const all = await call('GET', '/questions?' + p, null, S.teacher);
       showModeBanner();
       const t = S.term.trim().toLowerCase();
-      const scoped = S.teacher && S.teacherSubject && mode === 'server';
-      const rows = all.filter(q => (!scoped || q.subject === S.teacherSubject) && (!t || (q.title + ' ' + q.body).toLowerCase().includes(t)));
+      const scoped = tScoped();
+      /* A board only shows its own grade/stream. If the server does not send a grade yet, the board's subjects still keep the streams apart. */
+      const aware = all.some(q => q.grade != null && q.grade !== '');
+      /* Questions asked before the boards existed: placed in their right subject, Grade 11 Natural Science.
+         (Temporary; remove this once the server stores each question's grade, stream and subject.) */
+      const LEGACY_FIX = {'enzymes': 'Biology', 'motion': 'Physics', 'uniform motion': 'Physics'}, LEGACY_CUTOFF = new Date('2026-12-17');
+      all.forEach(q => {
+        q.subject = canonS(q.subject);
+        const fix = LEGACY_FIX[String(q.title || '').trim().toLowerCase()];
+        if (fix && !(q.grade != null && q.grade !== '') && new Date(q.createdAt) < LEGACY_CUTOFF) { q.subject = fix; q._legacy = true; }
+      });
+      const onBoard = q => q._legacy ? boardKey === '11-natural' : BSUBJ.includes(q.subject) && (!aware || (String(q.grade) === BOARD.grade && (!BOARD.stream || !q.stream || q.stream === BOARD.stream)));
+      const rows = all.filter(q => onBoard(q) && (S.subject === 'All' || q.subject === S.subject) && (!scoped || q.subject === S.teacherSubject) && (!t || (q.title + ' ' + q.body).toLowerCase().includes(t)));
       list.innerHTML = rows.length ? rows.map(q => `
         <article class="qa-card ${S.open == q.id ? 'is-open' : ''}" data-id="${q.id}">
           <button class="qa-card-head" data-act="toggle" aria-expanded="${S.open == q.id}">
@@ -594,6 +674,8 @@ function discussPage() {
       body: $('#n-body').value.trim(),
       subject: $('#n-subject').value,
       level: 'foundation',
+      grade: BOARD.grade,
+      stream: BOARD.stream,
       name: $('#n-name').value.trim(),
       anon: $('#n-anon').checked
     };
@@ -609,7 +691,7 @@ function discussPage() {
       if ($('#n-name')) $('#n-name').value = body.name;
       const ok = $('#ask-ok'); if (ok) ok.innerHTML = bi('Your question is posted.', 'ጥያቄዎ ተለጥፏል።');
       S.open = r.id; S.level = 'All';
-      if (S.teacherSubject) {
+      if (tScoped()) {
         S.subject = S.teacherSubject;
         if ($('#n-subject')) $('#n-subject').value = S.teacherSubject;
         if ($('#f-subject')) $('#f-subject').value = S.teacherSubject;
@@ -630,7 +712,8 @@ function discussPage() {
     if (!code) { if (m) { m.innerHTML = bi('Enter the teacher code.', 'የመምህር ኮዱን ያስገቡ።'); m.className = 'lv-err'; } return; }
     try {
       const auth = await call('GET', '/teacher/check', null, code);
-      if (!SUBJECTS.includes(auth.subject)) throw new Error('This code is not assigned to a subject.');
+      auth.subject = canonS(auth.subject);
+      if (!D_KNOWN.includes(auth.subject)) throw new Error('This code is not assigned to a subject.');
       S.teacher = code;
       S.teacherSubject = auth.subject;
       S.subject = auth.subject;
@@ -646,7 +729,8 @@ function discussPage() {
     if (S.teacher) {
       try {
         const auth = await call('GET', '/teacher/check', null, S.teacher);
-        if (!SUBJECTS.includes(auth.subject)) throw new Error('Invalid teacher subject.');
+        auth.subject = canonS(auth.subject);
+        if (!D_KNOWN.includes(auth.subject)) throw new Error('Invalid teacher subject.');
         S.teacherSubject = auth.subject;
         S.subject = auth.subject;
         sessionStorage.setItem('lv_teacher_subject', auth.subject);
