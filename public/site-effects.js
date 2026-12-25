@@ -26,6 +26,10 @@
   #theme-toggle{cursor:pointer}
   #theme-toggle.floating{position:fixed;right:16px;bottom:16px;z-index:9999;width:46px;height:46px;border-radius:50%;
     border:0;background:#14206b;color:#fff;font-size:1.3rem;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  #lang-toggle{position:fixed;right:22px;bottom:78px;z-index:10001;padding:10px 18px;border:2px solid #f08a5d;
+    border-radius:999px;background:#0e1a35;color:#fff;font:700 .9rem Arial,"Noto Sans Ethiopic",sans-serif;
+    cursor:pointer;box-shadow:0 6px 18px rgba(14,26,53,.25)}
+  #lang-toggle:hover{background:#f08a5d;color:#0e1a35;transform:translateY(-2px)}
   `;
   var st = document.createElement('style'); st.textContent = css; (document.head || root).appendChild(st);
 
@@ -50,7 +54,7 @@
     var changes = [];
     var all = [root, document.body].concat([].slice.call(document.body.querySelectorAll('*')));
     all.forEach(function (el) {
-      if (el.closest('header, nav, #theme-toggle, svg, script, style')) return;
+      if (el.closest('header, nav, #theme-toggle, #lang-toggle, svg, script, style')) return;
       var cs = getComputedStyle(el), bg = rgb(cs.backgroundColor), img = cs.backgroundImage;
       var solid = bg && (bg.length < 4 || bg[3] > 0.1);
       var photo = img.indexOf('url(') > -1;
@@ -81,6 +85,82 @@
       };
       if (document.readyState === 'complete') setTimeout(hide, 250);
       else window.addEventListener('load', function () { setTimeout(hide, 250); });
+    }
+
+    /* Switch between authored English and Amharic text. */
+    if (!window.__siteLanguageInitialized) {
+      window.__siteLanguageInitialized = true;
+      var langBtn = document.getElementById('lang-toggle');
+      if (!langBtn && !document.querySelector('.cf-lang')) {
+        langBtn = document.createElement('button');
+        langBtn.id = 'lang-toggle';
+        langBtn.className = 'notranslate';
+        langBtn.type = 'button';
+        langBtn.setAttribute('translate', 'no');
+        document.body.appendChild(langBtn);
+      }
+      var lang = 'en';
+      try {
+        if (localStorage.getItem('site_lang_initialized') !== '1') {
+          localStorage.setItem('site_lang', 'en');
+          localStorage.setItem('lv_lang', 'en');
+          localStorage.setItem('site_lang_initialized', '1');
+        }
+        lang = localStorage.getItem('site_lang') === 'am' ? 'am' : 'en';
+      } catch (e) {}
+
+      var updateLanguageButton = function () {
+        if (!langBtn) return;
+        langBtn.textContent = lang === 'am' ? 'EN' : 'አማ';
+        langBtn.setAttribute('aria-label', lang === 'am' ? 'ወደ እንግሊዝኛ ቀይር' : 'Translate page to Amharic');
+        langBtn.setAttribute('aria-pressed', lang === 'am' ? 'true' : 'false');
+      };
+      var translateElements = function (scope) {
+        var selector = '[data-en][data-am], [data-en-placeholder][data-am-placeholder], [data-en-title][data-am-title], [data-en-aria-label][data-am-aria-label]';
+        var nodes = [];
+        if (scope.nodeType === 1 && scope.matches(selector)) nodes.push(scope);
+        if (scope.querySelectorAll) {
+          nodes = nodes.concat(Array.prototype.slice.call(scope.querySelectorAll(selector)));
+        }
+        nodes.forEach(function (el) {
+          if (!el.children.length) {
+            var text = el.getAttribute(lang === 'am' ? 'data-am' : 'data-en');
+            if (text !== null && el.textContent !== text) el.textContent = text;
+          }
+          ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
+            var en = el.getAttribute('data-en-' + attr);
+            var am = el.getAttribute('data-am-' + attr);
+            if (en !== null && am !== null) el.setAttribute(attr, lang === 'am' ? am : en);
+          });
+        });
+      };
+      var applyLanguageState = function () {
+        root.lang = lang;
+        try { localStorage.setItem('lv_lang', lang); } catch (e) {}
+        updateLanguageButton();
+        translateElements(document);
+      };
+      applyLanguageState();
+      window.addEventListener('site-language-change', function (e) {
+        var next = e && e.detail && e.detail.language === 'am' ? 'am' : 'en';
+        if (next === lang) return;
+        lang = next;
+        applyLanguageState();
+      });
+      var languageObserver = new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          record.addedNodes.forEach(function (node) {
+            if (node.nodeType === 1) translateElements(node);
+          });
+        });
+      });
+      languageObserver.observe(document.body, {childList: true, subtree: true});
+      if (langBtn) langBtn.addEventListener('click', function () {
+        lang = lang === 'am' ? 'en' : 'am';
+        try { localStorage.setItem('site_lang', lang); } catch (e) {}
+        applyLanguageState();
+        window.dispatchEvent(new CustomEvent('site-language-change', {detail: {language: lang}}));
+      });
     }
 
     /* night-mode button: #theme-toggle, else the moon/sun button, else the last button in the header */
