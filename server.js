@@ -133,6 +133,7 @@ app.use(express.json({ limit: '50kb' }));
 app.use('/api/portal', require('./portal-routes'));
 app.use('/api/discuss', require('./discussion-routes'));
 app.use('/api/campus', require('./facilities-routes'));
+app.use('/api/conference', require('./conference-routes'));
 
 /* ---------- Helpers ---------- */
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);

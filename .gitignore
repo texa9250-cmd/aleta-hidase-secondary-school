@@ -1,0 +1,10 @@
+# Local dependencies and secrets
+node_modules/
+.env
+.env.local
+
+# Runtime database side files
+school.db-shm
+school.db-wal
+*.db-shm
+*.db-wal

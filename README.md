@@ -7,6 +7,7 @@ school backend/
   portal-routes.js        Grade 12 portal API        -> /api/portal
   discussion-routes.js    discussion board API       -> /api/discuss
   facilities-routes.js    campus facilities API      -> /api/campus
+  conference-routes.js    conference API + LiveKit    -> /api/conference
   package.json
   .env.example            copy to .env and fill in
   school.db               database (created automatically if missing)
@@ -34,6 +35,21 @@ In Staff area > Page uploads, staff can attach an image or PDF to an existing or
 - Public visitors: read published announcements only.
 - Publisher: log in, post announcements, edit or delete their own.
 - Admin: everything a publisher can do, on all announcements, plus add/remove staff and reset passwords.
+
+## School Conference (voice, video, chat and Q&A)
+`public/conference.html` (linked in the footer under “For students”) is a simple school conference hall for students and teachers: live voice and video calls, chat, and a Q&A tab. It uses LiveKit (an SFU) so about 50 participants can join without peer-to-peer load on phones.
+
+- **Turn on voice and video:** create a LiveKit Cloud project (or use your own LiveKit server) and add these values to `.env` or your hosting provider's environment variables, then restart the server:
+  ```
+  LIVEKIT_URL=wss://your-project.livekit.cloud
+  LIVEKIT_API_KEY=your-api-key
+  LIVEKIT_API_SECRET=your-api-secret
+  CONFERENCE_ROOM=aleta-hidase-school-conference   # optional
+  ```
+- **Without LiveKit settings:** the page still opens as a chat + Q&A room, with a clear notice and voice/video buttons hidden. Chat and Q&A do not depend on LiveKit.
+- **Teachers:** choose “Teacher” and enter a teacher code. The same `TEACHER_<SUBJECT>` codes from `.env` and teacher codes added in the Admin page are accepted, and the teacher role is checked on the server. Teachers get a badge in the call and next to their chat answers.
+- **Storage:** chat and Q&A messages are kept in `school.db` (`conference_messages`) for 24 hours and then deleted automatically. Voice and video go through LiveKit and are not recorded by the school server.
+- **Production:** serve the site over HTTPS so browsers allow microphone and camera access.
 
 ## Before going live
 - Serve the site over HTTPS (use a host that provides it, or put nginx/Caddy in front). Passwords are sent on login.

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-en="Conference | Aleta Hidase School" data-am="ኮንፈረንስ | አለታ ህዳሴ ትምህርት ቤት">Conference | Aleta Hidase School</title>
+  <meta name="description" data-en="Join the Aleta Hidase School live conference: voice, video, chat and questions for students and teachers." data-am="የአለታ ህዳሴ ትምህርት ቤት በቀጥታ ኮንፈረንስን ይቀላቀሉ፦ ለተማሪዎችና ለመምህራን ድምፅ፣ ቪዲዮ፣ ውይይትና ጥያቄዎች።">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Playfair+Display:wght@600&display=swap">
+  <link rel="stylesheet" href="/levels.css">
+  <link rel="stylesheet" href="/conference.css">
+  <script src="/site-effects.js"></script>
+</head>
+<body class="lv-page cf-page" data-page="conference" id="top">
+  <div id="site-header"></div>
+  <script src="/site-nav.js"></script>
+  <script>
+    mountSiteNav('#site-header', { active: 'conference' });
+  </script>
+
+  <section class="cf-hero">
+    <div class="lv-wrap cf-hero-inner">
+      <div class="cf-hero-top">
+        <span class="cf-kicker" data-en="Aleta Hidase School · Live" data-am="አለታ ህዳሴ ትምህርት ቤት · በቀጥታ">Aleta Hidase School · Live</span>
+        <div class="cf-lang" role="group" aria-label="Language" data-en-aria-label="Language" data-am-aria-label="ቋንቋ">
+          <button type="button" class="cf-lang-btn" data-set-lang="en" aria-pressed="true">English</button>
+          <button type="button" class="cf-lang-btn" data-set-lang="am" aria-pressed="false">አማርኛ</button>
+        </div>
+      </div>
+      <h1 data-en="School Conference" data-am="የትምህርት ቤት ኮንፈረንስ">School Conference</h1>
+      <p class="cf-hero-lead" data-en="Join live voice and video, ask questions, and chat with teachers and classmates." data-am="በቀጥታ በድምፅና በቪዲዮ ይቀላቀሉ፣ ጥያቄዎችን ይጠይቁ፣ ከመምህራንና ከተማሪዎች ጋርም ይወያዩ።">Join live voice and video, ask questions, and chat with teachers and classmates.</p>
+    </div>
+  </section>
+
+  <main class="lv-wrap cf-main">
+    <div id="cf-notice" class="cf-notice" role="status" hidden></div>
+
+    <section id="lobby" class="cf-lobby" aria-labelledby="lobby-title">
+      <div class="cf-lobby-copy">
+        <p class="cf-step" data-en="Step 1" data-am="ደረጃ 1">Step 1</p>
+        <h2 id="lobby-title" data-en="Join the conference" data-am="ኮንፈረንሱን ይቀላቀሉ">Join the conference</h2>
+        <p class="cf-lobby-lead" data-en="Enter your real name so teachers and classmates know who is speaking." data-am="መምህራንና ተማሪዎች ማን እንደሚናገር እንዲያውቁ እውነተኛ ስምዎን ያስገቡ።">Enter your real name so teachers and classmates know who is speaking.</p>
+        <ul class="cf-points">
+          <li data-en="Live voice and video for lessons, class discussions and school announcements." data-am="ለትምህርት፣ ለክፍል ውይይትና ለትምህርት ቤት ማስታወቂያዎች በቀጥታ ድምፅና ቪዲዮ።">Live voice and video for lessons, class discussions and school announcements.</li>
+          <li data-en="Chat with everyone or ask a question and get answers in the Q&amp;A tab." data-am="ከሁሉም ጋር ይወያዩ ወይም ጥያቄ ጠይቀው በጥያቄና መልስ ትር መልስ ያግኙ።">Chat with everyone or ask a question and get answers in the Q&amp;A tab.</li>
+          <li data-en="Works on phones and computers. Up to 50 participants can join." data-am="በስልክና በኮምፒውተር ይሰራል። እስከ 50 ተሳታፊዎች መቀላቀል ይችላሉ።">Works on phones and computers. Up to 50 participants can join.</li>
+        </ul>
+        <div class="cf-capacity" aria-hidden="true">
+          <b>50</b>
+          <span data-en="participants supported" data-am="ተሳታፊዎች ይደገፋሉ">participants supported</span>
+        </div>
+      </div>
+
+      <form id="join-form" class="cf-card cf-join-form" autocomplete="off" novalidate>
+        <h3 data-en="Your details" data-am="የእርስዎ መረጃ">Your details</h3>
+        <fieldset class="cf-fieldset">
+          <legend data-en="I am a" data-am="እኔ">I am a</legend>
+          <div class="cf-roles">
+            <label class="cf-role">
+              <input type="radio" name="role" value="student" checked>
+              <span data-en="Student" data-am="ተማሪ">Student</span>
+            </label>
+            <label class="cf-role">
+              <input type="radio" name="role" value="teacher">
+              <span data-en="Teacher" data-am="መምህር">Teacher</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="cf-field">
+          <span data-en="Your name" data-am="ስምዎ">Your name</span>
+          <input type="text" id="join-name" name="name" maxlength="40" required autocomplete="name"
+            data-en-placeholder="e.g. Sara Bekele" data-am-placeholder="ለምሳሌ፦ ሳራ በቀለ"
+            placeholder="e.g. Sara Bekele">
+        </label>
+
+        <label class="cf-field" id="teacher-code-field" hidden>
+          <span data-en="Teacher code" data-am="የመምህር ኮድ">Teacher code</span>
+          <input type="password" id="join-teacher-code" name="teacherCode" maxlength="100" autocomplete="off"
+            data-en-placeholder="Enter your teacher code" data-am-placeholder="የመምህር ኮድዎን ያስገቡ"
+            placeholder="Enter your teacher code">
+        </label>
+
+        <div class="cf-join-options" id="join-media-options">
+          <label class="cf-check">
+            <input type="checkbox" id="join-mic">
+            <span data-en="Join with microphone on" data-am="በማይክራፎን ተከፍቶ ይቀላቀሉ">Join with microphone on</span>
+          </label>
+          <label class="cf-check">
+            <input type="checkbox" id="join-cam">
+            <span data-en="Join with camera on" data-am="በካሜራ ተከፍቶ ይቀላቀሉ">Join with camera on</span>
+          </label>
+        </div>
+        <p class="cf-privacy" data-en="You can turn your microphone and camera on or off at any time." data-am="ማይክራፎንዎንና ካሜራዎን በፈለጉት ጊዜ ማብራትም ማጥፋትም ይችላሉ።">You can turn your microphone and camera on or off at any time.</p>
+
+        <div class="cf-form-actions">
+          <button type="submit" id="join-btn" class="cf-btn primary">
+            <span id="join-btn-label" data-en="Join conference" data-am="ኮንፈረንሱን ይቀላቀሉ">Join conference</span>
+          </button>
+          <p class="cf-status" id="join-status" role="status"></p>
+        </div>
+      </form>
+    </section>
+
+    <section id="room" class="cf-room" hidden aria-label="Conference room" data-en-aria-label="Conference room" data-am-aria-label="የኮንፈረንስ ክፍል">
+      <div class="cf-room-main">
+        <div class="cf-room-bar cf-card">
+          <div class="cf-room-title">
+            <span class="cf-live-dot" aria-hidden="true"></span>
+            <div>
+              <strong data-en="School Conference Hall" data-am="የትምህርት ቤት ኮንፈረንስ አዳራሽ">School Conference Hall</strong>
+              <span id="room-status" role="status">Connecting…</span>
+            </div>
+          </div>
+          <div class="cf-room-meta" id="room-meta">
+            <b id="participant-count">1</b>
+            <span data-en="participants" data-am="ተሳታፊዎች">participants</span>
+          </div>
+        </div>
+
+        <div class="cf-audio-banner" id="audio-banner" hidden>
+          <span data-en="Sound was blocked by your browser." data-am="ድምፅ በአሳሽዎ ተከልክሏል።">Sound was blocked by your browser.</span>
+          <button type="button" id="audio-unlock" class="cf-link-btn" data-en="Turn on sound" data-am="ድምፅ ያብሩ">Turn on sound</button>
+        </div>
+
+        <div class="cf-stage-wrap">
+          <div id="stage" class="cf-stage" aria-live="polite"></div>
+          <div id="pager" class="cf-pager" hidden>
+            <button type="button" class="cf-pager-btn" id="pager-prev">
+              <span aria-hidden="true">&larr;</span>
+              <span data-en="Previous" data-am="ቀዳሚ">Previous</span>
+            </button>
+            <span id="pager-label" class="cf-pager-label"></span>
+            <button type="button" class="cf-pager-btn" id="pager-next">
+              <span data-en="Next" data-am="ቀጣይ">Next</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cf-controls cf-card" role="group" aria-label="Call controls" data-en-aria-label="Call controls" data-am-aria-label="የደውል መቆጣጠሪያዎች">
+          <button type="button" id="btn-mic" class="cf-ctl off" aria-pressed="false">
+            <span class="cf-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
+            </span>
+            <span class="cf-ctl-label" id="mic-label">Mic off</span>
+          </button>
+          <button type="button" id="btn-cam" class="cf-ctl off" aria-pressed="false">
+            <span class="cf-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg>
+            </span>
+            <span class="cf-ctl-label" id="cam-label">Camera off</span>
+          </button>
+          <button type="button" id="btn-hand" class="cf-ctl" aria-pressed="false">
+            <span class="cf-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11"/><path d="M10 10.5V4.5a1.5 1.5 0 0 1 3 0V10"/><path d="M13 10V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M16 11V9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3 14a1.6 1.6 0 0 1 2.6-1.8L7 14"/></svg>
+            </span>
+            <span class="cf-ctl-label" id="hand-label">Raise hand</span>
+          </button>
+          <button type="button" id="btn-leave" class="cf-ctl danger">
+            <span class="cf-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M4 14c4-4.5 12-4.5 16 0"/><path d="M4 14v4.5c0 .8.9 1.3 1.6.8l2.5-1.7a1 1 0 0 0 .4-.8V14"/><path d="M20 14v4.5c0 .8-.9 1.3-1.6.8l-2.5-1.7a1 1 0 0 1-.4-.8V14"/><path d="m3 3 18 18"/></svg>
+            </span>
+            <span class="cf-ctl-label" data-en="Leave" data-am="ውጣ">Leave</span>
+          </button>
+        </div>
+        <p class="cf-status cf-room-msg" id="room-msg" role="status"></p>
+      </div>
+
+      <aside class="cf-card cf-side" aria-label="Chat and questions" data-en-aria-label="Chat and questions" data-am-aria-label="ውይይትና ጥያቄዎች">
+        <div class="cf-tabs" role="tablist" aria-label="Chat and questions" data-en-aria-label="Chat and questions" data-am-aria-label="ውይይትና ጥያቄዎች">
+          <button type="button" class="cf-tab" id="tab-chat" role="tab" aria-selected="true" aria-controls="panel-chat" data-tab="chat">
+            <span data-en="Chat" data-am="ውይይት">Chat</span>
+          </button>
+          <button type="button" class="cf-tab" id="tab-qa" role="tab" aria-selected="false" aria-controls="panel-qa" data-tab="qa">
+            <span data-en="Q&amp;A" data-am="ጥያቄና መልስ">Q&amp;A</span>
+          </button>
+        </div>
+
+        <div class="cf-panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+          <div class="cf-msg-list" id="chat-list"></div>
+          <p class="cf-empty" id="chat-empty" data-en="No messages yet. Say hello!" data-am="እስካሁን መልእክት የለም። ሰላም ይበሉ!">No messages yet. Say hello!</p>
+        </div>
+        <div class="cf-panel" id="panel-qa" role="tabpanel" aria-labelledby="tab-qa" hidden>
+          <div class="cf-msg-list" id="qa-list"></div>
+          <p class="cf-empty" id="qa-empty" data-en="No questions yet. Be the first to ask!" data-am="እስካሁን ጥያቄ የለም። የመጀመሪያው ይሁኑ!">No questions yet. Be the first to ask!</p>
+        </div>
+
+        <form class="cf-composer" id="composer">
+          <div class="cf-reply" id="reply-banner" hidden>
+            <span id="reply-text"></span>
+            <button type="button" id="reply-cancel" aria-label="Cancel reply" data-en-aria-label="Cancel reply" data-am-aria-label="መልስ ሰርዝ">&times;</button>
+          </div>
+          <div class="cf-composer-row">
+            <input type="text" id="composer-input" maxlength="500" autocomplete="off"
+              data-en-placeholder="Write a message…" data-am-placeholder="መልእክት ይጻፉ…"
+              data-en-aria-label="Message" data-am-aria-label="መልእክት"
+              placeholder="Write a message…">
+            <button type="submit" id="composer-btn" class="cf-btn primary small">
+              <span data-en="Send" data-am="ላክ">Send</span>
+            </button>
+          </div>
+          <p class="cf-composer-hint" id="composer-hint"></p>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <div id="party-audio" class="cf-audio-sink" aria-hidden="true"></div>
+
+  <footer class="lv-foot cf-foot" id="lv-footer">
+    <div class="lv-wrap">
+      <span data-en="Aleta Hidase School · Learn today, lead tomorrow." data-am="አለታ ህዳሴ ትምህርት ቤት · ዛሬ ይማሩ፣ ነገ ይመሩ።">Aleta Hidase School · Learn today, lead tomorrow.</span>
+    </div>
+  </footer>
+
+  <script src="/livekit.bundle.js"></script>
+  <script src="/conference.js"></script>
+</body>
+</html>
